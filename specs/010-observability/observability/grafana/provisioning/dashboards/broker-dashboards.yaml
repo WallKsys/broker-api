@@ -1,0 +1,12 @@
+# Mounted into grafana/otel-lgtm at /otel-lgtm/grafana/conf/provisioning/dashboards/broker-dashboards.yaml.
+apiVersion: 1
+
+providers:
+  - name: "Broker"
+    folder: "Broker"
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /otel-lgtm/broker-dashboards
+      foldersFromFilesStructure: false
