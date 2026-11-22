@@ -1,7 +1,9 @@
 package dev.wallksys.broker.infrastructure.config;
 
+import dev.wallksys.broker.infrastructure.adapter.in.rest.idempotency.IdempotencyKeyArgumentResolver;
 import dev.wallksys.broker.infrastructure.adapter.in.rest.identity.RequesterIdArgumentResolver;
 import dev.wallksys.broker.infrastructure.adapter.in.rest.internal.AdminRoleFilter;
+import dev.wallksys.broker.infrastructure.adapter.in.rest.tracing.RequestIdFilter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -12,13 +14,19 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
-/** MVC argument resolvers and the administrator guard of spec 003 (TEC-18). */
+/** MVC argument resolvers, the administrator guard and the correlation-id filter. */
 @Configuration
 public class WebConfiguration implements WebMvcConfigurer {
 
     @Override
     public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
         resolvers.add(new RequesterIdArgumentResolver());
+        resolvers.add(new IdempotencyKeyArgumentResolver());
+    }
+
+    @Bean
+    RequestIdFilter requestIdFilter() {
+        return new RequestIdFilter();
     }
 
     @Bean
