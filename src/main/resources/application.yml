@@ -36,6 +36,10 @@ broker:
   internal-tools:
     enabled: false
 
+springdoc:
+  swagger-ui:
+    url: /openapi/openapi.yaml
+
 ---
 spring:
   config:
