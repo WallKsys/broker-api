@@ -5,11 +5,13 @@ import dev.wallksys.broker.application.port.in.PlaceOrderResult;
 import dev.wallksys.broker.application.port.in.PlaceOrderUseCase;
 import dev.wallksys.broker.application.port.out.AccountLock;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
+import dev.wallksys.broker.application.port.out.IdempotencyRecord;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.port.out.MarketDataRepository;
 import dev.wallksys.broker.application.port.out.NewOrder;
 import dev.wallksys.broker.application.port.out.OrderRepository;
+import dev.wallksys.broker.domain.exception.IdempotencyConflictException;
 import dev.wallksys.broker.domain.exception.InvalidRequestException;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.Account;
@@ -21,6 +23,7 @@ import dev.wallksys.broker.domain.model.Order;
 import dev.wallksys.broker.domain.model.OrderEvaluation;
 import dev.wallksys.broker.domain.model.OrderRequest;
 import dev.wallksys.broker.domain.model.Rejection;
+import dev.wallksys.broker.domain.model.RequestFingerprint;
 import dev.wallksys.broker.domain.model.ShareBalance;
 import dev.wallksys.broker.domain.model.UserId;
 import dev.wallksys.broker.domain.service.OrderEvaluator;
@@ -65,6 +68,19 @@ public class PlaceOrderService implements PlaceOrderUseCase {
         metrics.accountLockWaited(Duration.ofNanos(System.nanoTime() - start));
 
         OrderRequest request = command.request();
+        String key = command.idempotencyKey();
+        RequestFingerprint fingerprint = request.fingerprint();
+        Optional<IdempotencyRecord> existing = orders.findIdempotencyRecord(user, key);
+        if (existing.isPresent()) {
+            IdempotencyRecord record = existing.get();
+            if (!record.fingerprint().equals(fingerprint)) {
+                metrics.idempotencyConflict();
+                throw new IdempotencyConflictException(key);
+            }
+            metrics.idempotentReplay(record.side());
+            return new PlaceOrderResult(orders.findById(record.orderId()), true);
+        }
+
         Instrument instrument = instruments.findById(request.instrumentId()).orElseThrow(() ->
                 new InvalidRequestException(
                         "Request validation failed: 'instrumentId' does not reference an existing instrument."));
@@ -80,8 +96,7 @@ public class PlaceOrderService implements PlaceOrderUseCase {
         Rejection rejection = evaluation.rejection();
         Order saved = orders.save(new NewOrder(user, instrument.id(), instrument.ticker(), request.side(),
                 request.type(), evaluation.status(), evaluation.quantity(), evaluation.price(), request.amount(),
-                rejection, clock.instant().truncatedTo(ChronoUnit.MICROS), command.idempotencyKey(),
-                request.fingerprint()));
+                rejection, clock.instant().truncatedTo(ChronoUnit.MICROS), key, fingerprint));
         metrics.orderProcessed(request.side(), request.type(), evaluation.status(),
                 rejection == null ? null : rejection.reason());
         return new PlaceOrderResult(saved, false);
