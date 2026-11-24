@@ -5,13 +5,11 @@ import dev.wallksys.broker.application.port.in.PlaceOrderResult;
 import dev.wallksys.broker.application.port.in.PlaceOrderUseCase;
 import dev.wallksys.broker.application.port.out.AccountLock;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
-import dev.wallksys.broker.application.port.out.IdempotencyRecord;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.port.out.MarketDataRepository;
 import dev.wallksys.broker.application.port.out.NewOrder;
 import dev.wallksys.broker.application.port.out.OrderRepository;
-import dev.wallksys.broker.domain.exception.IdempotencyConflictException;
 import dev.wallksys.broker.domain.exception.InvalidRequestException;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.Account;
@@ -33,11 +31,13 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 public class PlaceOrderService implements PlaceOrderUseCase {
 
     private final AccountLock accountLock;
     private final OrderRepository orders;
+    private final IdempotencyLookup idempotencyLookup;
     private final InstrumentRepository instruments;
     private final MarketDataRepository marketData;
     private final LedgerReader ledger;
@@ -48,8 +48,16 @@ public class PlaceOrderService implements PlaceOrderUseCase {
     public PlaceOrderService(AccountLock accountLock, OrderRepository orders, InstrumentRepository instruments,
             MarketDataRepository marketData, LedgerReader ledger, OrderEvaluator evaluator,
             BusinessMetrics metrics, Clock clock) {
+        this(accountLock, orders, instruments, marketData, ledger, evaluator, metrics, clock,
+                new IdempotencyLookup(orders, metrics));
+    }
+
+    public PlaceOrderService(AccountLock accountLock, OrderRepository orders, InstrumentRepository instruments,
+            MarketDataRepository marketData, LedgerReader ledger, OrderEvaluator evaluator,
+            BusinessMetrics metrics, Clock clock, IdempotencyLookup idempotencyLookup) {
         this.accountLock = accountLock;
         this.orders = orders;
+        this.idempotencyLookup = idempotencyLookup;
         this.instruments = instruments;
         this.marketData = marketData;
         this.ledger = ledger;
@@ -70,15 +78,9 @@ public class PlaceOrderService implements PlaceOrderUseCase {
         OrderRequest request = command.request();
         String key = command.idempotencyKey();
         RequestFingerprint fingerprint = request.fingerprint();
-        Optional<IdempotencyRecord> existing = orders.findIdempotencyRecord(user, key);
+        OptionalLong existing = idempotencyLookup.find(user, key, fingerprint);
         if (existing.isPresent()) {
-            IdempotencyRecord record = existing.get();
-            if (!record.fingerprint().equals(fingerprint)) {
-                metrics.idempotencyConflict();
-                throw new IdempotencyConflictException(key);
-            }
-            metrics.idempotentReplay(record.side());
-            return new PlaceOrderResult(orders.findById(record.orderId()), true);
+            return new PlaceOrderResult(orders.findById(existing.getAsLong()), true);
         }
 
         Instrument instrument = instruments.findById(request.instrumentId()).orElseThrow(() ->
