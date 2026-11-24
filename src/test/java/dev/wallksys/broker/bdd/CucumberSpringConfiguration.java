@@ -1,5 +1,6 @@
 package dev.wallksys.broker.bdd;
 
+import dev.wallksys.broker.bdd.support.TestClockConfiguration;
 import dev.wallksys.broker.support.PostgresTestcontainersConfiguration;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
@@ -12,7 +13,7 @@ import org.springframework.context.annotation.Import;
  */
 @CucumberContextConfiguration
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(PostgresTestcontainersConfiguration.class)
+@Import({PostgresTestcontainersConfiguration.class, TestClockConfiguration.class})
 @AutoConfigureRestTestClient
 public class CucumberSpringConfiguration {
 }
