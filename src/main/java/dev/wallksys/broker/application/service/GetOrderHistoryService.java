@@ -1,0 +1,42 @@
+package dev.wallksys.broker.application.service;
+
+import dev.wallksys.broker.application.port.in.GetOrderHistoryQuery;
+import dev.wallksys.broker.application.port.out.AccountReader;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
+import dev.wallksys.broker.domain.exception.NotFoundException;
+import dev.wallksys.broker.domain.model.HistoryCursor;
+import dev.wallksys.broker.domain.model.OrderHistoryCriteria;
+import dev.wallksys.broker.domain.model.OrderHistoryPage;
+import dev.wallksys.broker.domain.model.OrderRecord;
+import dev.wallksys.broker.domain.model.UserId;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+public class GetOrderHistoryService implements GetOrderHistoryQuery {
+
+    private final AccountReader accounts;
+    private final OrderLedgerRepository ledger;
+
+    public GetOrderHistoryService(AccountReader accounts, OrderLedgerRepository ledger) {
+        this.accounts = accounts;
+        this.ledger = ledger;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OrderHistoryPage list(UserId userId, OrderHistoryCriteria criteria) {
+        accounts.find(userId)
+                .orElseThrow(() -> new NotFoundException("User " + userId.value() + " was not found."));
+
+        int limit = criteria.limit();
+        List<OrderRecord> records = ledger.history(userId, criteria, limit + 1);
+        if (records.size() <= limit) {
+            return new OrderHistoryPage(records, null);
+        }
+
+        List<OrderRecord> items = records.subList(0, limit);
+        OrderRecord last = items.getLast();
+        return new OrderHistoryPage(items, new HistoryCursor(last.createdAt(), last.id()));
+    }
+}
