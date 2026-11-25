@@ -7,11 +7,22 @@ services:
       POSTGRES_PASSWORD: broker
     ports:
       - "5432:5432"
+    volumes:
+      - ./observability/postgres/01-grafana-reader.sql:/docker-entrypoint-initdb.d/01-grafana-reader.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U broker -d broker"]
       interval: 2s
       timeout: 3s
       retries: 30
+
+  lgtm:
+    image: grafana/otel-lgtm:0.41.1
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./observability/grafana/provisioning/datasources/broker-datasources.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/broker-datasources.yaml:ro
+      - ./observability/grafana/provisioning/dashboards/broker-dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/broker-dashboards.yaml:ro
+      - ./observability/grafana/dashboards:/otel-lgtm/broker-dashboards:ro
 
   app:
     build: .
@@ -20,8 +31,11 @@ services:
       DB_USER: broker
       DB_PASSWORD: broker
       SPRING_PROFILES_ACTIVE: demo
+      OTLP_BASE_URL: http://lgtm:4318
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
+      lgtm:
+        condition: service_started
