@@ -3,12 +3,12 @@ package dev.wallksys.broker.application.service;
 import dev.wallksys.broker.application.port.in.PlaceOrderCommand;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
-import dev.wallksys.broker.application.port.out.IdempotencyRecord;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.port.out.MarketDataRepository;
-import dev.wallksys.broker.application.port.out.NewOrder;
-import dev.wallksys.broker.application.port.out.OrderRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository.IdempotencyRecord;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository.NewOrder;
 import dev.wallksys.broker.domain.exception.IdempotencyConflictException;
 import dev.wallksys.broker.domain.exception.InvalidRequestException;
 import dev.wallksys.broker.domain.exception.NotFoundException;
@@ -23,6 +23,8 @@ import dev.wallksys.broker.domain.model.InstrumentType;
 import dev.wallksys.broker.domain.model.MarketQuote;
 import dev.wallksys.broker.domain.model.Money;
 import dev.wallksys.broker.domain.model.Order;
+import dev.wallksys.broker.domain.model.OrderHistoryCriteria;
+import dev.wallksys.broker.domain.model.OrderRecord;
 import dev.wallksys.broker.domain.model.OrderRequest;
 import dev.wallksys.broker.domain.model.OrderSide;
 import dev.wallksys.broker.domain.model.OrderStatus;
@@ -242,7 +244,7 @@ class PlaceOrderServiceTest {
 
     private record Key(UserId user, String key) {}
 
-    private static class FakePorts implements AccountRepository, OrderRepository, InstrumentRepository,
+    private static class FakePorts implements AccountRepository, OrderLedgerRepository, InstrumentRepository,
             LedgerReader, MarketDataRepository, BusinessMetrics {
         final List<String> calls = new ArrayList<>();
         final List<Order> orders = new ArrayList<>();
@@ -284,6 +286,22 @@ class PlaceOrderServiceTest {
             keys.put(new Key(order.userId(), order.idempotencyKey()),
                     new IdempotencyRecord(id, order.side(), order.fingerprint()));
             return saved;
+        }
+
+        public Optional<OrderRecord> findRecord(UserId userId, long orderId) {
+            throw new UnsupportedOperationException();
+        }
+
+        public Optional<OrderRecord> findRecordById(long orderId) {
+            throw new UnsupportedOperationException();
+        }
+
+        public boolean cancelIfNew(UserId userId, long orderId) {
+            throw new UnsupportedOperationException();
+        }
+
+        public List<OrderRecord> history(UserId userId, OrderHistoryCriteria criteria, int maxResults) {
+            throw new UnsupportedOperationException();
         }
 
         public Optional<Instrument> findById(InstrumentId id) {

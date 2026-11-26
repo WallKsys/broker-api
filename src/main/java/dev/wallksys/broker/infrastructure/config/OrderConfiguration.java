@@ -6,7 +6,7 @@ import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.port.out.MarketDataRepository;
-import dev.wallksys.broker.application.port.out.OrderRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.application.service.IdempotencyLookup;
 import dev.wallksys.broker.application.service.PlaceOrderService;
 import dev.wallksys.broker.domain.service.OrderEvaluator;
@@ -14,7 +14,6 @@ import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcAccountRep
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcInstrumentRepository;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcLedgerReader;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcMarketDataRepository;
-import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcOrderRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -27,11 +26,6 @@ public class OrderConfiguration {
     @Bean
     AccountRepository accountRepository(JdbcClient jdbc) {
         return new JdbcAccountRepository(jdbc);
-    }
-
-    @Bean
-    OrderRepository orderRepository(JdbcClient jdbc) {
-        return new JdbcOrderRepository(jdbc);
     }
 
     @Bean
@@ -50,12 +44,12 @@ public class OrderConfiguration {
     }
 
     @Bean
-    IdempotencyLookup idempotencyLookup(OrderRepository orders, BusinessMetrics metrics) {
+    IdempotencyLookup idempotencyLookup(OrderLedgerRepository orders, BusinessMetrics metrics) {
         return new IdempotencyLookup(orders, metrics);
     }
 
     @Bean
-    PlaceOrderUseCase placeOrderUseCase(AccountRepository accountLock, OrderRepository orders,
+    PlaceOrderUseCase placeOrderUseCase(AccountRepository accountLock, OrderLedgerRepository orders,
             InstrumentRepository instruments, MarketDataRepository marketData, LedgerReader ledger,
             BusinessMetrics metrics, Clock clock, IdempotencyLookup idempotencyLookup) {
         return new PlaceOrderService(accountLock, orders, instruments, marketData, ledger,

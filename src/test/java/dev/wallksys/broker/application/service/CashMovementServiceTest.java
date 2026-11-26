@@ -4,11 +4,11 @@ import dev.wallksys.broker.application.port.in.CashMovementCommand;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.CashMovementRepository;
-import dev.wallksys.broker.application.port.out.IdempotencyRecord;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.port.out.NewCashMovement;
-import dev.wallksys.broker.application.port.out.OrderRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository.IdempotencyRecord;
 import dev.wallksys.broker.domain.exception.IdempotencyConflictException;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.Account;
@@ -57,7 +57,7 @@ class CashMovementServiceTest {
     private static final CashMovementRequest WITHDRAWAL = CashMovementRequest.of(OrderSide.CASH_OUT, "100.00");
 
     private final AccountRepository lock = mock(AccountRepository.class);
-    private final OrderRepository orders = mock(OrderRepository.class);
+    private final OrderLedgerRepository orders = mock(OrderLedgerRepository.class);
     private final CashMovementRepository movements = mock(CashMovementRepository.class);
     private final InstrumentRepository instruments = mock(InstrumentRepository.class);
     private final LedgerReader ledger = mock(LedgerReader.class);

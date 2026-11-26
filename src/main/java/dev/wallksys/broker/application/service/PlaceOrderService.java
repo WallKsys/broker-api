@@ -8,8 +8,8 @@ import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.port.out.MarketDataRepository;
-import dev.wallksys.broker.application.port.out.NewOrder;
-import dev.wallksys.broker.application.port.out.OrderRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository.NewOrder;
 import dev.wallksys.broker.domain.exception.InvalidRequestException;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.Account;
@@ -36,7 +36,7 @@ import java.util.OptionalLong;
 public class PlaceOrderService implements PlaceOrderUseCase {
 
     private final AccountRepository accountLock;
-    private final OrderRepository orders;
+    private final OrderLedgerRepository orders;
     private final IdempotencyLookup idempotencyLookup;
     private final InstrumentRepository instruments;
     private final MarketDataRepository marketData;
@@ -45,14 +45,14 @@ public class PlaceOrderService implements PlaceOrderUseCase {
     private final BusinessMetrics metrics;
     private final Clock clock;
 
-    public PlaceOrderService(AccountRepository accountLock, OrderRepository orders, InstrumentRepository instruments,
+    public PlaceOrderService(AccountRepository accountLock, OrderLedgerRepository orders, InstrumentRepository instruments,
             MarketDataRepository marketData, LedgerReader ledger, OrderEvaluator evaluator,
             BusinessMetrics metrics, Clock clock) {
         this(accountLock, orders, instruments, marketData, ledger, evaluator, metrics, clock,
                 new IdempotencyLookup(orders, metrics));
     }
 
-    public PlaceOrderService(AccountRepository accountLock, OrderRepository orders, InstrumentRepository instruments,
+    public PlaceOrderService(AccountRepository accountLock, OrderLedgerRepository orders, InstrumentRepository instruments,
             MarketDataRepository marketData, LedgerReader ledger, OrderEvaluator evaluator,
             BusinessMetrics metrics, Clock clock, IdempotencyLookup idempotencyLookup) {
         this.accountLock = accountLock;

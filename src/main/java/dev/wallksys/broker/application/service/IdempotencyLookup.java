@@ -1,8 +1,8 @@
 package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
-import dev.wallksys.broker.application.port.out.IdempotencyRecord;
-import dev.wallksys.broker.application.port.out.OrderRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository.IdempotencyRecord;
 import dev.wallksys.broker.domain.exception.IdempotencyConflictException;
 import dev.wallksys.broker.domain.model.RequestFingerprint;
 import dev.wallksys.broker.domain.model.UserId;
@@ -12,10 +12,10 @@ import java.util.OptionalLong;
 
 public final class IdempotencyLookup {
 
-    private final OrderRepository orders;
+    private final OrderLedgerRepository orders;
     private final BusinessMetrics metrics;
 
-    public IdempotencyLookup(OrderRepository orders, BusinessMetrics metrics) {
+    public IdempotencyLookup(OrderLedgerRepository orders, BusinessMetrics metrics) {
         this.orders = orders;
         this.metrics = metrics;
     }

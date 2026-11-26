@@ -1,8 +1,8 @@
 package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
-import dev.wallksys.broker.application.port.out.IdempotencyRecord;
-import dev.wallksys.broker.application.port.out.OrderRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository.IdempotencyRecord;
 import dev.wallksys.broker.domain.exception.IdempotencyConflictException;
 import dev.wallksys.broker.domain.model.OrderSide;
 import dev.wallksys.broker.domain.model.RequestFingerprint;
@@ -27,7 +27,7 @@ class IdempotencyLookupTest {
     private static final String KEY = "d1";
     private static final RequestFingerprint DEPOSIT = RequestFingerprint.of("CASH_IN|amount=100000.00");
 
-    private final OrderRepository orders = mock(OrderRepository.class);
+    private final OrderLedgerRepository orders = mock(OrderLedgerRepository.class);
     private final BusinessMetrics metrics = mock(BusinessMetrics.class);
     private final IdempotencyLookup lookup = new IdempotencyLookup(orders, metrics);
 
