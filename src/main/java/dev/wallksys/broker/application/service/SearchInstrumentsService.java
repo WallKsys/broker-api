@@ -1,11 +1,11 @@
 package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.in.SearchInstrumentsQuery;
-import dev.wallksys.broker.application.port.out.InstrumentSearchRepository;
+import dev.wallksys.broker.application.port.out.InstrumentRepository;
+import dev.wallksys.broker.application.port.out.InstrumentRepository.RankedInstrument;
 import dev.wallksys.broker.domain.model.CursorPage;
 import dev.wallksys.broker.domain.model.InstrumentSearchCriteria;
 import dev.wallksys.broker.domain.model.InstrumentSummary;
-import dev.wallksys.broker.domain.model.RankedInstrument;
 import dev.wallksys.broker.domain.model.SearchCursor;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,9 +13,9 @@ import java.util.List;
 
 public class SearchInstrumentsService implements SearchInstrumentsQuery {
 
-    private final InstrumentSearchRepository repository;
+    private final InstrumentRepository repository;
 
-    public SearchInstrumentsService(InstrumentSearchRepository repository) {
+    public SearchInstrumentsService(InstrumentRepository repository) {
         this.repository = repository;
     }
 

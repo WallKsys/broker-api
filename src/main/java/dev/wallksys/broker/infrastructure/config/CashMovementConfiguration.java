@@ -3,6 +3,7 @@ package dev.wallksys.broker.infrastructure.config;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.CashMovementRepository;
+import dev.wallksys.broker.application.port.out.InstrumentRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.service.CashMovementService;
 import dev.wallksys.broker.application.service.IdempotencyLookup;
@@ -24,8 +25,9 @@ public class CashMovementConfiguration {
 
     @Bean
     CashMovementService cashMovementService(AccountRepository accountLock, CashMovementRepository movements,
-            LedgerReader ledger, BusinessMetrics metrics, Clock clock, IdempotencyLookup idempotencyLookup) {
-        return new CashMovementService(accountLock, movements, ledger, new CashMovementEvaluator(), metrics,
-                clock, idempotencyLookup);
+            InstrumentRepository instruments, LedgerReader ledger, BusinessMetrics metrics, Clock clock,
+            IdempotencyLookup idempotencyLookup) {
+        return new CashMovementService(accountLock, movements, instruments, ledger, new CashMovementEvaluator(),
+                metrics, clock, idempotencyLookup);
     }
 }

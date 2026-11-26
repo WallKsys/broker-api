@@ -1,17 +1,19 @@
 package dev.wallksys.broker.application.service;
 
-import dev.wallksys.broker.application.port.out.InstrumentSearchRepository;
+import dev.wallksys.broker.application.port.out.InstrumentRepository;
+import dev.wallksys.broker.application.port.out.InstrumentRepository.RankedInstrument;
 import dev.wallksys.broker.domain.model.CursorPage;
+import dev.wallksys.broker.domain.model.Instrument;
 import dev.wallksys.broker.domain.model.InstrumentId;
 import dev.wallksys.broker.domain.model.InstrumentSearchCriteria;
 import dev.wallksys.broker.domain.model.InstrumentSummary;
 import dev.wallksys.broker.domain.model.InstrumentType;
-import dev.wallksys.broker.domain.model.RankedInstrument;
 import dev.wallksys.broker.domain.model.SearchCursor;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -54,12 +56,22 @@ class SearchInstrumentsServiceTest {
                 new InstrumentId(1), ticker, ticker + " name", InstrumentType.ACCIONES, null));
     }
 
-    private static final class FakeInstrumentSearchRepository implements InstrumentSearchRepository {
+    private static final class FakeInstrumentSearchRepository implements InstrumentRepository {
         private final List<RankedInstrument> results;
         private int maxResults;
 
         private FakeInstrumentSearchRepository(List<RankedInstrument> results) {
             this.results = results;
+        }
+
+        @Override
+        public Optional<Instrument> findById(InstrumentId instrumentId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Optional<InstrumentId> findCashInstrument() {
+            throw new UnsupportedOperationException();
         }
 
         @Override

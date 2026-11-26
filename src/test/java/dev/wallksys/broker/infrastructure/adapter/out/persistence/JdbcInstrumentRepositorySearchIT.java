@@ -1,8 +1,8 @@
 package dev.wallksys.broker.infrastructure.adapter.out.persistence;
 
-import dev.wallksys.broker.application.port.out.InstrumentSearchRepository;
+import dev.wallksys.broker.application.port.out.InstrumentRepository;
+import dev.wallksys.broker.application.port.out.InstrumentRepository.RankedInstrument;
 import dev.wallksys.broker.domain.model.InstrumentSearchCriteria;
-import dev.wallksys.broker.domain.model.RankedInstrument;
 import dev.wallksys.broker.domain.model.SearchCursor;
 import dev.wallksys.broker.support.IntegrationTest;
 import org.junit.jupiter.api.Tag;
@@ -18,10 +18,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @IntegrationTest
 @Tag("integration")
-class JdbcInstrumentSearchRepositoryIT {
+class JdbcInstrumentRepositorySearchIT {
 
     @Autowired
-    InstrumentSearchRepository repository;
+    InstrumentRepository repository;
 
     @Autowired
     JdbcClient jdbcClient;

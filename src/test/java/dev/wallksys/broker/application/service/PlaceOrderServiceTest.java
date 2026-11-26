@@ -17,6 +17,7 @@ import dev.wallksys.broker.domain.model.CashBalance;
 import dev.wallksys.broker.domain.model.CreatedUser;
 import dev.wallksys.broker.domain.model.Instrument;
 import dev.wallksys.broker.domain.model.InstrumentId;
+import dev.wallksys.broker.domain.model.InstrumentSearchCriteria;
 import dev.wallksys.broker.domain.model.InstrumentType;
 import dev.wallksys.broker.domain.model.MarketQuote;
 import dev.wallksys.broker.domain.model.Money;
@@ -289,6 +290,14 @@ class PlaceOrderServiceTest {
                 case 66 -> Optional.of(new Instrument(id, "ARS", InstrumentType.MONEDA));
                 default -> Optional.empty();
             };
+        }
+
+        public Optional<InstrumentId> findCashInstrument() {
+            throw new UnsupportedOperationException();
+        }
+
+        public List<RankedInstrument> search(InstrumentSearchCriteria criteria, int maxResults) {
+            throw new UnsupportedOperationException();
         }
 
         public Optional<MarketQuote> latestQuote(InstrumentId id) {
