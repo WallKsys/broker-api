@@ -16,7 +16,6 @@ import dev.wallksys.broker.application.service.DeleteOrderService;
 import dev.wallksys.broker.application.service.ExecuteOrderService;
 import dev.wallksys.broker.application.service.RestoreSeedDataService;
 import dev.wallksys.broker.application.service.UpdateMarketDataService;
-import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcAdminOrderRepository;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcSeedDataRestorer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,11 +25,6 @@ import java.time.Clock;
 
 @Configuration
 public class InternalToolsConfiguration {
-
-    @Bean
-    AdminOrderRepository adminOrderRepository(JdbcClient jdbc) {
-        return new JdbcAdminOrderRepository(jdbc);
-    }
 
     @Bean
     SeedDataRestorer seedDataRestorer(JdbcClient jdbc) {

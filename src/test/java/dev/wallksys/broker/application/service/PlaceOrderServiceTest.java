@@ -14,6 +14,7 @@ import dev.wallksys.broker.domain.exception.InvalidRequestException;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.Account;
 import dev.wallksys.broker.domain.model.CashBalance;
+import dev.wallksys.broker.domain.model.CashMovement;
 import dev.wallksys.broker.domain.model.CreatedUser;
 import dev.wallksys.broker.domain.model.Fill;
 import dev.wallksys.broker.domain.model.Instrument;
@@ -286,6 +287,14 @@ class PlaceOrderServiceTest {
             keys.put(new Key(order.userId(), order.idempotencyKey()),
                     new IdempotencyRecord(id, order.side(), order.fingerprint()));
             return saved;
+        }
+
+        public CashMovement findCashMovement(long id) {
+            throw new UnsupportedOperationException();
+        }
+
+        public CashMovement save(NewCashMovement movement) {
+            throw new UnsupportedOperationException();
         }
 
         public Optional<OrderRecord> findRecord(UserId userId, long orderId) {

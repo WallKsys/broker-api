@@ -6,10 +6,10 @@ import dev.wallksys.broker.application.port.in.DepositCashUseCase;
 import dev.wallksys.broker.application.port.in.WithdrawCashUseCase;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
-import dev.wallksys.broker.application.port.out.CashMovementRepository;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
-import dev.wallksys.broker.application.port.out.NewCashMovement;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
+import dev.wallksys.broker.application.port.out.OrderLedgerRepository.NewCashMovement;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.Account;
 import dev.wallksys.broker.domain.model.CashBalance;
@@ -31,7 +31,7 @@ import java.util.OptionalLong;
 public class CashMovementService implements DepositCashUseCase, WithdrawCashUseCase {
 
     private final AccountRepository accountLock;
-    private final CashMovementRepository movements;
+    private final OrderLedgerRepository movements;
     private final InstrumentRepository instruments;
     private final LedgerReader ledger;
     private final CashMovementEvaluator evaluator;
@@ -39,7 +39,7 @@ public class CashMovementService implements DepositCashUseCase, WithdrawCashUseC
     private final Clock clock;
     private final IdempotencyLookup idempotencyLookup;
 
-    public CashMovementService(AccountRepository accountLock, CashMovementRepository movements,
+    public CashMovementService(AccountRepository accountLock, OrderLedgerRepository movements,
             InstrumentRepository instruments, LedgerReader ledger, CashMovementEvaluator evaluator,
             BusinessMetrics metrics, Clock clock, IdempotencyLookup idempotencyLookup) {
         this.accountLock = accountLock;
@@ -76,7 +76,7 @@ public class CashMovementService implements DepositCashUseCase, WithdrawCashUseC
         RequestFingerprint fingerprint = request.fingerprint();
         OptionalLong existing = idempotencyLookup.find(userId, key, fingerprint);
         if (existing.isPresent()) {
-            return new CashMovementResult(movements.findById(existing.getAsLong()), true);
+            return new CashMovementResult(movements.findCashMovement(existing.getAsLong()), true);
         }
 
         CashBalance cash = ledger.cashBalance(userId);

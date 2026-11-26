@@ -1,5 +1,6 @@
 package dev.wallksys.broker.application.port.out;
 
+import dev.wallksys.broker.domain.model.CashMovement;
 import dev.wallksys.broker.domain.model.InstrumentId;
 import dev.wallksys.broker.domain.model.Money;
 import dev.wallksys.broker.domain.model.Order;
@@ -25,6 +26,10 @@ public interface OrderLedgerRepository {
 
     Order save(NewOrder order);
 
+    CashMovement findCashMovement(long id);
+
+    CashMovement save(NewCashMovement movement);
+
     Optional<OrderRecord> findRecord(UserId userId, long orderId);
 
     Optional<OrderRecord> findRecordById(long orderId);
@@ -40,5 +45,10 @@ public interface OrderLedgerRepository {
             UserId userId, InstrumentId instrumentId, String ticker, OrderSide side, OrderType type,
             OrderStatus status, long quantity, Money price, Money requestedAmount, Rejection rejection,
             Instant createdAt, String idempotencyKey, RequestFingerprint fingerprint) {
+    }
+
+    record NewCashMovement(UserId userId, InstrumentId instrumentId, OrderSide side, OrderStatus status,
+            Money amount, Rejection rejection, Instant createdAt, String idempotencyKey,
+            RequestFingerprint fingerprint) {
     }
 }
