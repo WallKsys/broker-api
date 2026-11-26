@@ -1,8 +1,10 @@
 package dev.wallksys.broker.infrastructure.adapter.in.rest.instrument;
 
 import dev.wallksys.broker.application.port.in.SearchInstrumentsQuery;
-import dev.wallksys.broker.domain.model.InstrumentPage;
+import dev.wallksys.broker.domain.model.CursorPage;
 import dev.wallksys.broker.domain.model.InstrumentSearchCriteria;
+import dev.wallksys.broker.domain.model.InstrumentSummary;
+import dev.wallksys.broker.domain.model.SearchCursor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,7 +25,7 @@ public class InstrumentSearchController {
             @RequestParam(name = "name", required = false) String name,
             @RequestParam(name = "limit", required = false) Integer limit,
             @RequestParam(name = "cursor", required = false) String cursor) {
-        InstrumentPage page = query.search(InstrumentSearchCriteria.of(q, ticker, name, limit, cursor));
+        CursorPage<InstrumentSummary, SearchCursor> page = query.search(InstrumentSearchCriteria.of(q, ticker, name, limit, cursor));
         return InstrumentPageResponse.from(page);
     }
 }

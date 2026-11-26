@@ -1,5 +1,8 @@
 package dev.wallksys.broker.domain.model;
 
+import dev.wallksys.broker.domain.model.Portfolio.PortfolioWarning;
+import dev.wallksys.broker.domain.model.Portfolio.PortfolioWarningCode;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;

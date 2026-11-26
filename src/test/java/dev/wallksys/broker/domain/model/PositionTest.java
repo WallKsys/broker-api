@@ -2,6 +2,8 @@ package dev.wallksys.broker.domain.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.wallksys.broker.domain.model.Portfolio.PortfolioWarning;
+import dev.wallksys.broker.domain.model.Portfolio.PortfolioWarningCode;
 import java.math.BigDecimal;
 import java.util.Optional;
 import org.junit.jupiter.api.Tag;

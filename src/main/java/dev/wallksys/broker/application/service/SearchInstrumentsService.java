@@ -2,7 +2,7 @@ package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.in.SearchInstrumentsQuery;
 import dev.wallksys.broker.application.port.out.InstrumentSearchRepository;
-import dev.wallksys.broker.domain.model.InstrumentPage;
+import dev.wallksys.broker.domain.model.CursorPage;
 import dev.wallksys.broker.domain.model.InstrumentSearchCriteria;
 import dev.wallksys.broker.domain.model.InstrumentSummary;
 import dev.wallksys.broker.domain.model.RankedInstrument;
@@ -21,7 +21,7 @@ public class SearchInstrumentsService implements SearchInstrumentsQuery {
 
     @Override
     @Transactional(readOnly = true)
-    public InstrumentPage search(InstrumentSearchCriteria criteria) {
+    public CursorPage<InstrumentSummary, SearchCursor> search(InstrumentSearchCriteria criteria) {
         List<RankedInstrument> results = repository.search(criteria, criteria.limit() + 1);
         List<RankedInstrument> page = results.stream().limit(criteria.limit()).toList();
         SearchCursor nextCursor = null;
@@ -29,6 +29,6 @@ public class SearchInstrumentsService implements SearchInstrumentsQuery {
             RankedInstrument last = page.getLast();
             nextCursor = new SearchCursor(last.rank(), last.instrument().ticker());
         }
-        return new InstrumentPage(page.stream().map(RankedInstrument::instrument).toList(), nextCursor);
+        return new CursorPage<>(page.stream().map(RankedInstrument::instrument).toList(), nextCursor);
     }
 }

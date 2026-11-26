@@ -4,9 +4,9 @@ import dev.wallksys.broker.application.port.out.AccountReader;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.Account;
+import dev.wallksys.broker.domain.model.CursorPage;
 import dev.wallksys.broker.domain.model.HistoryCursor;
 import dev.wallksys.broker.domain.model.OrderHistoryCriteria;
-import dev.wallksys.broker.domain.model.OrderHistoryPage;
 import dev.wallksys.broker.domain.model.OrderRecord;
 import dev.wallksys.broker.domain.model.UserId;
 import org.junit.jupiter.api.Tag;
@@ -42,14 +42,14 @@ class GetOrderHistoryServiceTest {
         when(first.createdAt()).thenReturn(createdAt);
         when(ledger.history(user, criteria, 2)).thenReturn(List.of(first, extra));
 
-        OrderHistoryPage page = service.list(user, criteria);
+        CursorPage<OrderRecord, HistoryCursor> page = service.list(user, criteria);
 
         assertThat(page.items()).containsExactly(first);
         assertThat(page.nextCursor()).isEqualTo(new HistoryCursor(createdAt, 7));
 
         OrderHistoryCriteria next = OrderHistoryCriteria.of("NEW", 1, page.nextCursor().encode());
         when(ledger.history(user, next, 2)).thenReturn(List.of(extra));
-        assertThat(service.list(user, next)).isEqualTo(new OrderHistoryPage(List.of(extra), null));
+        assertThat(service.list(user, next)).isEqualTo(new CursorPage<>(List.of(extra), null));
     }
 
     @Test
@@ -59,7 +59,7 @@ class GetOrderHistoryServiceTest {
         OrderHistoryCriteria criteria = OrderHistoryCriteria.of("CANCELLED", null, null);
         when(ledger.history(user, criteria, 21)).thenReturn(List.of());
 
-        assertThat(service.list(user, criteria)).isEqualTo(new OrderHistoryPage(List.of(), null));
+        assertThat(service.list(user, criteria)).isEqualTo(new CursorPage<>(List.of(), null));
     }
 
     @Test

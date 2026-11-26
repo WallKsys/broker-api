@@ -7,12 +7,12 @@ import dev.wallksys.broker.domain.model.InstrumentId;
 import dev.wallksys.broker.domain.model.InstrumentType;
 import dev.wallksys.broker.domain.model.MarketQuote;
 import dev.wallksys.broker.domain.model.Money;
-import dev.wallksys.broker.domain.model.OrderEvaluation;
 import dev.wallksys.broker.domain.model.OrderRequest;
 import dev.wallksys.broker.domain.model.OrderStatus;
 import dev.wallksys.broker.domain.model.RejectionReason;
 import dev.wallksys.broker.domain.model.ShareBalance;
 import dev.wallksys.broker.domain.model.UserId;
+import dev.wallksys.broker.domain.service.OrderEvaluator.OrderEvaluation;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

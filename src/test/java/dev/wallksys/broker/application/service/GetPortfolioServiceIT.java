@@ -14,7 +14,7 @@ import dev.wallksys.broker.domain.model.OrderRequest;
 import dev.wallksys.broker.domain.model.OrderStatus;
 import dev.wallksys.broker.domain.model.Percentage;
 import dev.wallksys.broker.domain.model.Portfolio;
-import dev.wallksys.broker.domain.model.PortfolioWarningCode;
+import dev.wallksys.broker.domain.model.Portfolio.PortfolioWarningCode;
 import dev.wallksys.broker.domain.model.Position;
 import dev.wallksys.broker.domain.model.UserId;
 import dev.wallksys.broker.support.IntegrationTest;

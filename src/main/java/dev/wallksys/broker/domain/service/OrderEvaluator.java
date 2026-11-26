@@ -5,7 +5,6 @@ import dev.wallksys.broker.domain.model.CashBalance;
 import dev.wallksys.broker.domain.model.Instrument;
 import dev.wallksys.broker.domain.model.MarketQuote;
 import dev.wallksys.broker.domain.model.Money;
-import dev.wallksys.broker.domain.model.OrderEvaluation;
 import dev.wallksys.broker.domain.model.OrderRequest;
 import dev.wallksys.broker.domain.model.OrderSide;
 import dev.wallksys.broker.domain.model.OrderStatus;
@@ -116,5 +115,12 @@ public class OrderEvaluator {
     private static OrderEvaluation rejected(
             RejectionReason reason, String message, long quantity, Money price) {
         return new OrderEvaluation(OrderStatus.REJECTED, quantity, price, new Rejection(reason, message));
+    }
+
+    /**
+     * Outcome of evaluating an order: status, executed quantity, price (null without market price) and,
+     * when rejected, the reason and message.
+     */
+    public record OrderEvaluation(OrderStatus status, long quantity, Money price, Rejection rejection) {
     }
 }

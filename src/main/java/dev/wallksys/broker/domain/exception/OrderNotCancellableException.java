@@ -2,7 +2,7 @@ package dev.wallksys.broker.domain.exception;
 
 import dev.wallksys.broker.domain.model.OrderStatus;
 
-public class OrderNotCancellableException extends DomainException {
+public non-sealed class OrderNotCancellableException extends DomainException {
 
     public OrderNotCancellableException(long orderId, OrderStatus status) {
         super("Order " + orderId + " cannot be cancelled because its status is " + status

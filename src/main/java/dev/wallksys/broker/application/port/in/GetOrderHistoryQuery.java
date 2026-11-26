@@ -1,10 +1,12 @@
 package dev.wallksys.broker.application.port.in;
 
+import dev.wallksys.broker.domain.model.CursorPage;
+import dev.wallksys.broker.domain.model.HistoryCursor;
 import dev.wallksys.broker.domain.model.OrderHistoryCriteria;
-import dev.wallksys.broker.domain.model.OrderHistoryPage;
+import dev.wallksys.broker.domain.model.OrderRecord;
 import dev.wallksys.broker.domain.model.UserId;
 
 public interface GetOrderHistoryQuery {
 
-    OrderHistoryPage list(UserId userId, OrderHistoryCriteria criteria);
+    CursorPage<OrderRecord, HistoryCursor> list(UserId userId, OrderHistoryCriteria criteria);
 }

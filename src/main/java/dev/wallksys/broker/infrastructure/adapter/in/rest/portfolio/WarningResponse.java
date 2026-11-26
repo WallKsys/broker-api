@@ -1,6 +1,6 @@
 package dev.wallksys.broker.infrastructure.adapter.in.rest.portfolio;
 
-import dev.wallksys.broker.domain.model.PortfolioWarning;
+import dev.wallksys.broker.domain.model.Portfolio.PortfolioWarning;
 
 record WarningResponse(String code, String message) {
 

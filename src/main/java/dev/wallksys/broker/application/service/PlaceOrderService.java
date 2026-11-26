@@ -18,13 +18,13 @@ import dev.wallksys.broker.domain.model.Instrument;
 import dev.wallksys.broker.domain.model.InstrumentType;
 import dev.wallksys.broker.domain.model.MarketQuote;
 import dev.wallksys.broker.domain.model.Order;
-import dev.wallksys.broker.domain.model.OrderEvaluation;
 import dev.wallksys.broker.domain.model.OrderRequest;
 import dev.wallksys.broker.domain.model.Rejection;
 import dev.wallksys.broker.domain.model.RequestFingerprint;
 import dev.wallksys.broker.domain.model.ShareBalance;
 import dev.wallksys.broker.domain.model.UserId;
 import dev.wallksys.broker.domain.service.OrderEvaluator;
+import dev.wallksys.broker.domain.service.OrderEvaluator.OrderEvaluation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
