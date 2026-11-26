@@ -1,7 +1,6 @@
 package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.in.CancelOrderUseCase;
-import dev.wallksys.broker.application.port.in.CancellationResult;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;

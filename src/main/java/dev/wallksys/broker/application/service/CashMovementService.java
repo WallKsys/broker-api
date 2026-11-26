@@ -1,9 +1,6 @@
 package dev.wallksys.broker.application.service;
 
-import dev.wallksys.broker.application.port.in.CashMovementCommand;
-import dev.wallksys.broker.application.port.in.CashMovementResult;
-import dev.wallksys.broker.application.port.in.DepositCashUseCase;
-import dev.wallksys.broker.application.port.in.WithdrawCashUseCase;
+import dev.wallksys.broker.application.port.in.CashMovementUseCase;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
@@ -28,7 +25,7 @@ import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.OptionalLong;
 
-public class CashMovementService implements DepositCashUseCase, WithdrawCashUseCase {
+public class CashMovementService implements CashMovementUseCase {
 
     private final AccountRepository accountLock;
     private final OrderLedgerRepository movements;

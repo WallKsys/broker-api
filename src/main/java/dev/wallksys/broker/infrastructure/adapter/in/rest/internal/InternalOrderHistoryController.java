@@ -1,6 +1,6 @@
 package dev.wallksys.broker.infrastructure.adapter.in.rest.internal;
 
-import dev.wallksys.broker.application.port.in.GetOrderHistoryQuery;
+import dev.wallksys.broker.application.port.in.OrderQuery;
 import dev.wallksys.broker.domain.model.OrderHistoryCriteria;
 import dev.wallksys.broker.domain.model.UserId;
 import dev.wallksys.broker.infrastructure.adapter.in.rest.order.OrderHistoryPageResponse;
@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnProperty(name = "broker.internal-tools.enabled", havingValue = "true")
 public class InternalOrderHistoryController {
 
-    private final GetOrderHistoryQuery history;
+    private final OrderQuery history;
 
-    public InternalOrderHistoryController(GetOrderHistoryQuery history) {
+    public InternalOrderHistoryController(OrderQuery history) {
         this.history = history;
     }
 

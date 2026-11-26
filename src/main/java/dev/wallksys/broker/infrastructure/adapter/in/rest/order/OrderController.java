@@ -1,7 +1,7 @@
 package dev.wallksys.broker.infrastructure.adapter.in.rest.order;
 
-import dev.wallksys.broker.application.port.in.PlaceOrderCommand;
 import dev.wallksys.broker.application.port.in.PlaceOrderUseCase;
+import dev.wallksys.broker.application.port.in.PlaceOrderUseCase.PlaceOrderCommand;
 import dev.wallksys.broker.domain.model.OrderRequest;
 import dev.wallksys.broker.domain.model.UserId;
 import dev.wallksys.broker.infrastructure.adapter.in.rest.idempotency.IdempotencyKeyHeader;

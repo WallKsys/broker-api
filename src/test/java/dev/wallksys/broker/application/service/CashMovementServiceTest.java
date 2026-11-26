@@ -1,6 +1,6 @@
 package dev.wallksys.broker.application.service;
 
-import dev.wallksys.broker.application.port.in.CashMovementCommand;
+import dev.wallksys.broker.application.port.in.CashMovementUseCase.CashMovementCommand;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;

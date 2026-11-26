@@ -1,8 +1,8 @@
 package dev.wallksys.broker.infrastructure.adapter.in.rest.tracing;
 
-import dev.wallksys.broker.application.port.in.CancellationResult;
-import dev.wallksys.broker.application.port.in.CashMovementResult;
-import dev.wallksys.broker.application.port.in.PlaceOrderResult;
+import dev.wallksys.broker.application.port.in.CancelOrderUseCase.CancellationResult;
+import dev.wallksys.broker.application.port.in.CashMovementUseCase.CashMovementResult;
+import dev.wallksys.broker.application.port.in.PlaceOrderUseCase.PlaceOrderResult;
 import dev.wallksys.broker.domain.model.Order;
 import dev.wallksys.broker.domain.model.OrderRecord;
 import dev.wallksys.broker.domain.model.OrderStatus;
