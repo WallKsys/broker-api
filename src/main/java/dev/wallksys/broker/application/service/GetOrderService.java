@@ -1,7 +1,7 @@
 package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.in.GetOrderQuery;
-import dev.wallksys.broker.application.port.out.AccountReader;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.OrderRecord;
@@ -10,10 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 public class GetOrderService implements GetOrderQuery {
 
-    private final AccountReader accounts;
+    private final AccountRepository accounts;
     private final OrderLedgerRepository ledger;
 
-    public GetOrderService(AccountReader accounts, OrderLedgerRepository ledger) {
+    public GetOrderService(AccountRepository accounts, OrderLedgerRepository ledger) {
         this.accounts = accounts;
         this.ledger = ledger;
     }

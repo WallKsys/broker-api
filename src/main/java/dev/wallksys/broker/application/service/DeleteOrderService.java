@@ -1,7 +1,7 @@
 package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.in.DeleteOrderUseCase;
-import dev.wallksys.broker.application.port.out.AccountLock;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.AdminOrderRepository;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.UserId;
@@ -9,10 +9,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 public class DeleteOrderService implements DeleteOrderUseCase {
 
-    private final AccountLock lock;
+    private final AccountRepository lock;
     private final AdminOrderRepository adminOrders;
 
-    public DeleteOrderService(AccountLock lock, AdminOrderRepository adminOrders) {
+    public DeleteOrderService(AccountRepository lock, AdminOrderRepository adminOrders) {
         this.lock = lock;
         this.adminOrders = adminOrders;
     }

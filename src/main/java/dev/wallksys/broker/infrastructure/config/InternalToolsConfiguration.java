@@ -5,13 +5,12 @@ import dev.wallksys.broker.application.port.in.DeleteOrderUseCase;
 import dev.wallksys.broker.application.port.in.ExecuteOrderUseCase;
 import dev.wallksys.broker.application.port.in.RestoreSeedDataUseCase;
 import dev.wallksys.broker.application.port.in.UpdateMarketDataUseCase;
-import dev.wallksys.broker.application.port.out.AccountLock;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.AdminOrderRepository;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
 import dev.wallksys.broker.application.port.out.MarketDataWriter;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.application.port.out.SeedDataRestorer;
-import dev.wallksys.broker.application.port.out.UserWriter;
 import dev.wallksys.broker.application.service.CreateUserService;
 import dev.wallksys.broker.application.service.DeleteOrderService;
 import dev.wallksys.broker.application.service.ExecuteOrderService;
@@ -20,7 +19,6 @@ import dev.wallksys.broker.application.service.UpdateMarketDataService;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcAdminOrderRepository;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcMarketDataWriter;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcSeedDataRestorer;
-import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcUserWriter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -46,17 +44,12 @@ public class InternalToolsConfiguration {
     }
 
     @Bean
-    UserWriter userWriter(JdbcClient jdbc) {
-        return new JdbcUserWriter(jdbc);
-    }
-
-    @Bean
-    DeleteOrderUseCase deleteOrderUseCase(AccountLock lock, AdminOrderRepository adminOrders) {
+    DeleteOrderUseCase deleteOrderUseCase(AccountRepository lock, AdminOrderRepository adminOrders) {
         return new DeleteOrderService(lock, adminOrders);
     }
 
     @Bean
-    ExecuteOrderUseCase executeOrderUseCase(AccountLock lock, AdminOrderRepository adminOrders,
+    ExecuteOrderUseCase executeOrderUseCase(AccountRepository lock, AdminOrderRepository adminOrders,
             OrderLedgerRepository ledger) {
         return new ExecuteOrderService(lock, adminOrders, ledger);
     }
@@ -73,7 +66,7 @@ public class InternalToolsConfiguration {
     }
 
     @Bean
-    CreateUserUseCase createUserUseCase(UserWriter userWriter) {
+    CreateUserUseCase createUserUseCase(AccountRepository userWriter) {
         return new CreateUserService(userWriter);
     }
 }

@@ -2,7 +2,7 @@ package dev.wallksys.broker.infrastructure.adapter.in.rest.order;
 
 import dev.wallksys.broker.application.port.in.CancelOrderUseCase;
 import dev.wallksys.broker.application.port.in.ExecuteOrderUseCase;
-import dev.wallksys.broker.application.port.out.AccountLock;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.domain.exception.OrderNotCancellableException;
 import dev.wallksys.broker.domain.exception.OrderNotExecutableException;
@@ -32,7 +32,7 @@ class CancelVersusExecutionIT extends OrderLoadSupport {
     @Autowired
     private PlatformTransactionManager transactionManager;
     @Autowired
-    private AccountLock lock;
+    private AccountRepository lock;
     @Autowired
     private ExecuteOrderUseCase forcedExecution;
 

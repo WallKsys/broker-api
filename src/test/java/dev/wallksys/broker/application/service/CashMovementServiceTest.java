@@ -1,7 +1,7 @@
 package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.in.CashMovementCommand;
-import dev.wallksys.broker.application.port.out.AccountLock;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.CashMovementRepository;
 import dev.wallksys.broker.application.port.out.IdempotencyRecord;
@@ -55,7 +55,7 @@ class CashMovementServiceTest {
     private static final CashMovementRequest DEPOSIT = CashMovementRequest.of(OrderSide.CASH_IN, "100.00");
     private static final CashMovementRequest WITHDRAWAL = CashMovementRequest.of(OrderSide.CASH_OUT, "100.00");
 
-    private final AccountLock lock = mock(AccountLock.class);
+    private final AccountRepository lock = mock(AccountRepository.class);
     private final OrderRepository orders = mock(OrderRepository.class);
     private final CashMovementRepository movements = mock(CashMovementRepository.class);
     private final LedgerReader ledger = mock(LedgerReader.class);

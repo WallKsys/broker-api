@@ -1,6 +1,6 @@
 package dev.wallksys.broker.application.service;
 
-import dev.wallksys.broker.application.port.out.AccountLock;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.AdminOrderRepository;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.Account;
@@ -23,7 +23,7 @@ class DeleteOrderServiceTest {
 
     private static final UserId USER = new UserId(1);
 
-    private final AccountLock lock = mock(AccountLock.class);
+    private final AccountRepository lock = mock(AccountRepository.class);
     private final AdminOrderRepository adminOrders = mock(AdminOrderRepository.class);
     private final DeleteOrderService service = new DeleteOrderService(lock, adminOrders);
 

@@ -1,6 +1,6 @@
 package dev.wallksys.broker.application.service;
 
-import dev.wallksys.broker.application.port.out.AccountLock;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.AdminOrderRepository;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.domain.exception.DomainException;
@@ -35,7 +35,7 @@ class ExecuteOrderServiceTest {
 
     private static final UserId USER = new UserId(1);
 
-    private final AccountLock lock = mock(AccountLock.class);
+    private final AccountRepository lock = mock(AccountRepository.class);
     private final AdminOrderRepository adminOrders = mock(AdminOrderRepository.class);
     private final OrderLedgerRepository ledger = mock(OrderLedgerRepository.class);
     private final ExecuteOrderService service = new ExecuteOrderService(lock, adminOrders, ledger);

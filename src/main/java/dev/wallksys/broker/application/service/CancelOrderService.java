@@ -2,7 +2,7 @@ package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.in.CancelOrderUseCase;
 import dev.wallksys.broker.application.port.in.CancellationResult;
-import dev.wallksys.broker.application.port.out.AccountLock;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.domain.exception.NotFoundException;
@@ -14,11 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 public class CancelOrderService implements CancelOrderUseCase {
 
-    private final AccountLock lock;
+    private final AccountRepository lock;
     private final OrderLedgerRepository ledger;
     private final BusinessMetrics metrics;
 
-    public CancelOrderService(AccountLock lock, OrderLedgerRepository ledger, BusinessMetrics metrics) {
+    public CancelOrderService(AccountRepository lock, OrderLedgerRepository ledger, BusinessMetrics metrics) {
         this.lock = lock;
         this.ledger = ledger;
         this.metrics = metrics;

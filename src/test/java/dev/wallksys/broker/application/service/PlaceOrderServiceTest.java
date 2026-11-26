@@ -1,7 +1,7 @@
 package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.in.PlaceOrderCommand;
-import dev.wallksys.broker.application.port.out.AccountLock;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.IdempotencyRecord;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
@@ -14,6 +14,7 @@ import dev.wallksys.broker.domain.exception.InvalidRequestException;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.Account;
 import dev.wallksys.broker.domain.model.CashBalance;
+import dev.wallksys.broker.domain.model.CreatedUser;
 import dev.wallksys.broker.domain.model.Instrument;
 import dev.wallksys.broker.domain.model.InstrumentId;
 import dev.wallksys.broker.domain.model.InstrumentType;
@@ -237,7 +238,7 @@ class PlaceOrderServiceTest {
 
     private record Key(UserId user, String key) {}
 
-    private static class FakePorts implements AccountLock, OrderRepository, InstrumentRepository,
+    private static class FakePorts implements AccountRepository, OrderRepository, InstrumentRepository,
             LedgerReader, MarketDataRepository, BusinessMetrics {
         final List<String> calls = new ArrayList<>();
         final List<Order> orders = new ArrayList<>();
@@ -248,6 +249,14 @@ class PlaceOrderServiceTest {
         public Optional<Account> lock(UserId user) {
             calls.add("lock");
             return user.value() == 999 ? Optional.empty() : Optional.of(new Account(user, "1000" + user.value()));
+        }
+
+        public Optional<Account> find(UserId user) {
+            throw new UnsupportedOperationException();
+        }
+
+        public CreatedUser create(String email) {
+            throw new UnsupportedOperationException();
         }
 
         public Optional<IdempotencyRecord> findIdempotencyRecord(UserId user, String key) {

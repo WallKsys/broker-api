@@ -1,15 +1,15 @@
 package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.in.CreateUserUseCase;
-import dev.wallksys.broker.application.port.out.UserWriter;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.domain.model.CreatedUser;
 import org.springframework.transaction.annotation.Transactional;
 
 public class CreateUserService implements CreateUserUseCase {
 
-    private final UserWriter userWriter;
+    private final AccountRepository userWriter;
 
-    public CreateUserService(UserWriter userWriter) {
+    public CreateUserService(AccountRepository userWriter) {
         this.userWriter = userWriter;
     }
 

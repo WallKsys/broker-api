@@ -3,7 +3,7 @@ package dev.wallksys.broker.application.service;
 import dev.wallksys.broker.application.port.in.GetPortfolioQuery;
 import dev.wallksys.broker.application.port.in.PlaceOrderCommand;
 import dev.wallksys.broker.application.port.in.PlaceOrderUseCase;
-import dev.wallksys.broker.application.port.out.AccountReader;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.port.out.MarketDataRepository;
 import dev.wallksys.broker.application.port.out.PortfolioReader;
@@ -50,7 +50,7 @@ class GetPortfolioServiceIT {
     JdbcClient jdbc;
 
     @MockitoSpyBean
-    AccountReader accounts;
+    AccountRepository accounts;
 
     @MockitoSpyBean
     LedgerReader ledger;

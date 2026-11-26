@@ -1,6 +1,6 @@
 package dev.wallksys.broker.application.service;
 
-import dev.wallksys.broker.application.port.out.AccountLock;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.domain.exception.NotFoundException;
@@ -38,7 +38,7 @@ class CancelOrderServiceTest {
 
     private static final UserId USER = new UserId(1);
     private static final long ORDER = 7;
-    private final AccountLock lock = mock(AccountLock.class);
+    private final AccountRepository lock = mock(AccountRepository.class);
     private final OrderLedgerRepository ledger = mock(OrderLedgerRepository.class);
     private final BusinessMetrics metrics = mock(BusinessMetrics.class);
 

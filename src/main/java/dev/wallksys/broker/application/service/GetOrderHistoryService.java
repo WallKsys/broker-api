@@ -1,7 +1,7 @@
 package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.in.GetOrderHistoryQuery;
-import dev.wallksys.broker.application.port.out.AccountReader;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.CursorPage;
@@ -15,10 +15,10 @@ import java.util.List;
 
 public class GetOrderHistoryService implements GetOrderHistoryQuery {
 
-    private final AccountReader accounts;
+    private final AccountRepository accounts;
     private final OrderLedgerRepository ledger;
 
-    public GetOrderHistoryService(AccountReader accounts, OrderLedgerRepository ledger) {
+    public GetOrderHistoryService(AccountRepository accounts, OrderLedgerRepository ledger) {
         this.accounts = accounts;
         this.ledger = ledger;
     }

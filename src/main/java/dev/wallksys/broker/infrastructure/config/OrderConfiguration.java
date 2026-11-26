@@ -1,7 +1,7 @@
 package dev.wallksys.broker.infrastructure.config;
 
 import dev.wallksys.broker.application.port.in.PlaceOrderUseCase;
-import dev.wallksys.broker.application.port.out.AccountLock;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.BusinessMetrics;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
@@ -10,7 +10,7 @@ import dev.wallksys.broker.application.port.out.OrderRepository;
 import dev.wallksys.broker.application.service.IdempotencyLookup;
 import dev.wallksys.broker.application.service.PlaceOrderService;
 import dev.wallksys.broker.domain.service.OrderEvaluator;
-import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcAccountLock;
+import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcAccountRepository;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcInstrumentRepository;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcLedgerReader;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcMarketDataRepository;
@@ -25,8 +25,8 @@ import java.time.Clock;
 public class OrderConfiguration {
 
     @Bean
-    AccountLock accountLock(JdbcClient jdbc) {
-        return new JdbcAccountLock(jdbc);
+    AccountRepository accountRepository(JdbcClient jdbc) {
+        return new JdbcAccountRepository(jdbc);
     }
 
     @Bean
@@ -55,7 +55,7 @@ public class OrderConfiguration {
     }
 
     @Bean
-    PlaceOrderUseCase placeOrderUseCase(AccountLock accountLock, OrderRepository orders,
+    PlaceOrderUseCase placeOrderUseCase(AccountRepository accountLock, OrderRepository orders,
             InstrumentRepository instruments, MarketDataRepository marketData, LedgerReader ledger,
             BusinessMetrics metrics, Clock clock, IdempotencyLookup idempotencyLookup) {
         return new PlaceOrderService(accountLock, orders, instruments, marketData, ledger,

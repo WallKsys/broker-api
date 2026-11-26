@@ -1,6 +1,6 @@
 package dev.wallksys.broker.application.service;
 
-import dev.wallksys.broker.application.port.out.AccountReader;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.port.out.MarketDataRepository;
 import dev.wallksys.broker.application.port.out.PortfolioReader;
@@ -26,7 +26,7 @@ class GetPortfolioServiceTest {
     @Tag("CU-01.08")
     void rejectsUnknownUserBeforeReadingLedger() {
         UserId userId = new UserId(999);
-        AccountReader accounts = mock(AccountReader.class);
+        AccountRepository accounts = mock(AccountRepository.class);
         LedgerReader ledger = mock(LedgerReader.class);
         PortfolioReader portfolios = mock(PortfolioReader.class);
         MarketDataRepository marketData = mock(MarketDataRepository.class);

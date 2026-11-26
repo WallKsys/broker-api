@@ -1,6 +1,6 @@
 package dev.wallksys.broker.application.service;
 
-import dev.wallksys.broker.application.port.out.AccountReader;
+import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.Account;
@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 class GetOrderServiceTest {
 
     private final UserId user = new UserId(2);
-    private final AccountReader accounts = mock(AccountReader.class);
+    private final AccountRepository accounts = mock(AccountRepository.class);
     private final OrderLedgerRepository ledger = mock(OrderLedgerRepository.class);
     private final GetOrderService service = new GetOrderService(accounts, ledger);
 
