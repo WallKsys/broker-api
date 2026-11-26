@@ -4,24 +4,16 @@ import dev.wallksys.broker.application.port.in.GetPortfolioQuery;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.port.out.MarketDataRepository;
-import dev.wallksys.broker.application.port.out.PortfolioReader;
 import dev.wallksys.broker.application.service.GetPortfolioService;
-import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcPortfolioReader;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.jdbc.core.simple.JdbcClient;
 
 @Configuration
 public class PortfolioConfiguration {
 
     @Bean
-    PortfolioReader portfolioReader(JdbcClient jdbc) {
-        return new JdbcPortfolioReader(jdbc);
-    }
-
-    @Bean
-    GetPortfolioQuery getPortfolioQuery(AccountRepository accounts, LedgerReader ledger, PortfolioReader portfolios,
+    GetPortfolioQuery getPortfolioQuery(AccountRepository accounts, LedgerReader ledger,
                                         MarketDataRepository marketData) {
-        return new GetPortfolioService(accounts, ledger, portfolios, marketData);
+        return new GetPortfolioService(accounts, ledger, marketData);
     }
 }

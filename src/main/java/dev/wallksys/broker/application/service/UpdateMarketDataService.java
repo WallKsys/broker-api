@@ -2,7 +2,7 @@ package dev.wallksys.broker.application.service;
 
 import dev.wallksys.broker.application.port.in.UpdateMarketDataUseCase;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
-import dev.wallksys.broker.application.port.out.MarketDataWriter;
+import dev.wallksys.broker.application.port.out.MarketDataRepository;
 import dev.wallksys.broker.domain.exception.InvalidRequestException;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.Instrument;
@@ -17,11 +17,11 @@ import java.time.LocalDate;
 public class UpdateMarketDataService implements UpdateMarketDataUseCase {
 
     private final InstrumentRepository instruments;
-    private final MarketDataWriter marketDataWriter;
+    private final MarketDataRepository marketDataWriter;
     private final Clock clock;
 
     public UpdateMarketDataService(
-            InstrumentRepository instruments, MarketDataWriter marketDataWriter, Clock clock) {
+            InstrumentRepository instruments, MarketDataRepository marketDataWriter, Clock clock) {
         this.instruments = instruments;
         this.marketDataWriter = marketDataWriter;
         this.clock = clock;
@@ -42,7 +42,7 @@ public class UpdateMarketDataService implements UpdateMarketDataUseCase {
             throw new InvalidRequestException(
                     "Request validation failed: 'instrumentId' must reference a tradable instrument; ARS has no market data.");
         }
-        MarketDataWriter.StoredMarketData stored = marketDataWriter.upsert(
+        MarketDataRepository.StoredMarketData stored = marketDataWriter.upsert(
                 instrumentId, close, previousClose, LocalDate.now(clock));
         return new MarketDataResult(instrument.id(), instrument.ticker(), stored.date(), stored.close(),
                 stored.previousClose());

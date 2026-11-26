@@ -8,7 +8,7 @@ import dev.wallksys.broker.application.port.in.UpdateMarketDataUseCase;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.AdminOrderRepository;
 import dev.wallksys.broker.application.port.out.InstrumentRepository;
-import dev.wallksys.broker.application.port.out.MarketDataWriter;
+import dev.wallksys.broker.application.port.out.MarketDataRepository;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.application.port.out.SeedDataRestorer;
 import dev.wallksys.broker.application.service.CreateUserService;
@@ -17,7 +17,6 @@ import dev.wallksys.broker.application.service.ExecuteOrderService;
 import dev.wallksys.broker.application.service.RestoreSeedDataService;
 import dev.wallksys.broker.application.service.UpdateMarketDataService;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcAdminOrderRepository;
-import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcMarketDataWriter;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcSeedDataRestorer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -31,11 +30,6 @@ public class InternalToolsConfiguration {
     @Bean
     AdminOrderRepository adminOrderRepository(JdbcClient jdbc) {
         return new JdbcAdminOrderRepository(jdbc);
-    }
-
-    @Bean
-    MarketDataWriter marketDataWriter(JdbcClient jdbc) {
-        return new JdbcMarketDataWriter(jdbc);
     }
 
     @Bean
@@ -56,7 +50,7 @@ public class InternalToolsConfiguration {
 
     @Bean
     UpdateMarketDataUseCase updateMarketDataUseCase(InstrumentRepository instruments,
-            MarketDataWriter marketDataWriter, Clock clock) {
+            MarketDataRepository marketDataWriter, Clock clock) {
         return new UpdateMarketDataService(instruments, marketDataWriter, clock);
     }
 

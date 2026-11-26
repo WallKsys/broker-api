@@ -3,7 +3,6 @@ package dev.wallksys.broker.application.service;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.port.out.MarketDataRepository;
-import dev.wallksys.broker.application.port.out.PortfolioReader;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.UserId;
 import org.junit.jupiter.api.Tag;
@@ -28,15 +27,14 @@ class GetPortfolioServiceTest {
         UserId userId = new UserId(999);
         AccountRepository accounts = mock(AccountRepository.class);
         LedgerReader ledger = mock(LedgerReader.class);
-        PortfolioReader portfolios = mock(PortfolioReader.class);
         MarketDataRepository marketData = mock(MarketDataRepository.class);
         when(accounts.find(userId)).thenReturn(Optional.empty());
-        GetPortfolioService service = new GetPortfolioService(accounts, ledger, portfolios, marketData);
+        GetPortfolioService service = new GetPortfolioService(accounts, ledger, marketData);
 
         assertThatThrownBy(() -> service.get(userId))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("User 999 was not found.");
-        verifyNoInteractions(ledger, portfolios, marketData);
+        verifyNoInteractions(ledger, marketData);
     }
 
     @Test

@@ -3,9 +3,8 @@ package dev.wallksys.broker.application.service;
 import dev.wallksys.broker.application.port.in.GetPortfolioQuery;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
+import dev.wallksys.broker.application.port.out.LedgerReader.OpenPosition;
 import dev.wallksys.broker.application.port.out.MarketDataRepository;
-import dev.wallksys.broker.application.port.out.OpenPosition;
-import dev.wallksys.broker.application.port.out.PortfolioReader;
 import dev.wallksys.broker.domain.exception.NotFoundException;
 import dev.wallksys.broker.domain.model.CashBalance;
 import dev.wallksys.broker.domain.model.Fill;
@@ -28,14 +27,11 @@ public class GetPortfolioService implements GetPortfolioQuery {
 
     private final AccountRepository accounts;
     private final LedgerReader ledger;
-    private final PortfolioReader portfolios;
     private final MarketDataRepository marketData;
 
-    public GetPortfolioService(AccountRepository accounts, LedgerReader ledger, PortfolioReader portfolios,
-                               MarketDataRepository marketData) {
+    public GetPortfolioService(AccountRepository accounts, LedgerReader ledger, MarketDataRepository marketData) {
         this.accounts = accounts;
         this.ledger = ledger;
-        this.portfolios = portfolios;
         this.marketData = marketData;
     }
 
@@ -45,13 +41,13 @@ public class GetPortfolioService implements GetPortfolioQuery {
         accounts.find(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId.value() + " was not found."));
         CashBalance cash = ledger.cashBalance(userId);
-        List<OpenPosition> openPositions = portfolios.openPositions(userId);
+        List<OpenPosition> openPositions = ledger.openPositions(userId);
         if (openPositions.isEmpty()) {
             return Portfolio.from(cash, List.of());
         }
 
         Set<InstrumentId> ids = openPositions.stream().map(OpenPosition::id).collect(Collectors.toSet());
-        Map<InstrumentId, List<Fill>> fills = portfolios.fills(userId, ids);
+        Map<InstrumentId, List<Fill>> fills = ledger.fills(userId, ids);
         Map<InstrumentId, MarketQuote> quotes = marketData.latestQuotes(ids);
         List<Position> positions = openPositions.stream()
                 .map(open -> Position.from(open.id(), open.ticker(), open.name(), open.quantity(),
