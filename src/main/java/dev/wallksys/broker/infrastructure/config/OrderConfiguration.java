@@ -7,7 +7,7 @@ import dev.wallksys.broker.application.port.out.InstrumentRepository;
 import dev.wallksys.broker.application.port.out.LedgerReader;
 import dev.wallksys.broker.application.port.out.MarketDataRepository;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
-import dev.wallksys.broker.application.service.IdempotencyLookup;
+import dev.wallksys.broker.application.service.IdempotentMutationGuard;
 import dev.wallksys.broker.application.service.PlaceOrderService;
 import dev.wallksys.broker.domain.service.OrderEvaluator;
 import dev.wallksys.broker.infrastructure.adapter.out.persistence.JdbcAccountRepository;
@@ -44,15 +44,16 @@ public class OrderConfiguration {
     }
 
     @Bean
-    IdempotencyLookup idempotencyLookup(OrderLedgerRepository orders, BusinessMetrics metrics) {
-        return new IdempotencyLookup(orders, metrics);
+    IdempotentMutationGuard idempotentMutationGuard(AccountRepository accounts, OrderLedgerRepository orders,
+            BusinessMetrics metrics, Clock clock) {
+        return new IdempotentMutationGuard(accounts, orders, metrics, clock);
     }
 
     @Bean
-    PlaceOrderUseCase placeOrderUseCase(AccountRepository accountLock, OrderLedgerRepository orders,
+    PlaceOrderUseCase placeOrderUseCase(IdempotentMutationGuard guard, OrderLedgerRepository orders,
             InstrumentRepository instruments, MarketDataRepository marketData, LedgerReader ledger,
-            BusinessMetrics metrics, Clock clock, IdempotencyLookup idempotencyLookup) {
-        return new PlaceOrderService(accountLock, orders, instruments, marketData, ledger,
-                new OrderEvaluator(), metrics, clock, idempotencyLookup);
+            BusinessMetrics metrics) {
+        return new PlaceOrderService(guard, orders, instruments, marketData, ledger,
+                new OrderEvaluator(), metrics);
     }
 }
