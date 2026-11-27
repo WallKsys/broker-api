@@ -1,7 +1,7 @@
 package dev.wallksys.broker.infrastructure.adapter.in.rest.order;
 
 import dev.wallksys.broker.application.port.in.CancelOrderUseCase;
-import dev.wallksys.broker.application.port.in.ExecuteOrderUseCase;
+import dev.wallksys.broker.application.port.in.InternalToolsUseCase;
 import dev.wallksys.broker.application.port.out.AccountRepository;
 import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.domain.exception.OrderNotCancellableException;
@@ -34,7 +34,7 @@ class CancelVersusExecutionIT extends OrderLoadSupport {
     @Autowired
     private AccountRepository lock;
     @Autowired
-    private ExecuteOrderUseCase forcedExecution;
+    private InternalToolsUseCase forcedExecution;
 
     @RepeatedTest(20)
     @Tag("CU-04.08")
@@ -60,7 +60,7 @@ class CancelVersusExecutionIT extends OrderLoadSupport {
 
     private int forceExecute() {
         try {
-            var result = forcedExecution.execute(ORDER);
+            var result = forcedExecution.executeOrder(ORDER);
             assertThat(result.status()).isEqualTo(OrderStatus.FILLED);
             return 1;
         } catch (OrderNotExecutableException exception) {

@@ -9,11 +9,14 @@ import dev.wallksys.broker.application.port.out.OrderLedgerRepository;
 import dev.wallksys.broker.application.port.out.SeedDataRestorer;
 import dev.wallksys.broker.domain.exception.InvalidRequestException;
 import dev.wallksys.broker.domain.exception.NotFoundException;
+import dev.wallksys.broker.domain.exception.OrderNotExecutableException;
 import dev.wallksys.broker.domain.model.CreatedUser;
 import dev.wallksys.broker.domain.model.Instrument;
 import dev.wallksys.broker.domain.model.InstrumentId;
 import dev.wallksys.broker.domain.model.InstrumentType;
 import dev.wallksys.broker.domain.model.Money;
+import dev.wallksys.broker.domain.model.OrderRecord;
+import dev.wallksys.broker.domain.model.UserId;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -45,6 +48,34 @@ public class InternalToolsService implements InternalToolsUseCase {
     @Transactional
     public CreatedUser createUser(String email) {
         return accounts.create(email);
+    }
+
+    @Override
+    @Transactional
+    public void deleteOrder(long orderId) {
+        UserId owner = adminOrders.findOwner(orderId)
+                .orElseThrow(() -> new NotFoundException("Order " + orderId + " was not found."));
+        accounts.lock(owner)
+                .orElseThrow(() -> new NotFoundException("Order " + orderId + " was not found."));
+        if (!adminOrders.delete(orderId)) {
+            throw new NotFoundException("Order " + orderId + " was not found.");
+        }
+    }
+
+    @Override
+    @Transactional
+    public OrderRecord executeOrder(long orderId) {
+        UserId owner = adminOrders.findOwner(orderId)
+                .orElseThrow(() -> new NotFoundException("Order " + orderId + " was not found."));
+        accounts.lock(owner)
+                .orElseThrow(() -> new NotFoundException("Order " + orderId + " was not found."));
+        if (!adminOrders.executeIfNew(orderId)) {
+            OrderRecord current = ledger.findRecordById(orderId)
+                    .orElseThrow(() -> new NotFoundException("Order " + orderId + " was not found."));
+            throw new OrderNotExecutableException(orderId, current.status());
+        }
+        return ledger.findRecordById(orderId)
+                .orElseThrow(() -> new NotFoundException("Order " + orderId + " was not found."));
     }
 
     @Override
