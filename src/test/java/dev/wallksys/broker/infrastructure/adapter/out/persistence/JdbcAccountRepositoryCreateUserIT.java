@@ -1,6 +1,6 @@
 package dev.wallksys.broker.infrastructure.adapter.out.persistence;
 
-import dev.wallksys.broker.application.port.in.CreateUserUseCase;
+import dev.wallksys.broker.application.port.in.InternalToolsUseCase;
 import dev.wallksys.broker.domain.model.CreatedUser;
 import dev.wallksys.broker.domain.model.UserId;
 import dev.wallksys.broker.support.IntegrationTest;
@@ -21,7 +21,7 @@ class JdbcAccountRepositoryCreateUserIT {
     JdbcClient jdbc;
 
     @Autowired
-    CreateUserUseCase createUser;
+    InternalToolsUseCase createUser;
 
     @Test
     @Tag("CU-I.08")
@@ -29,9 +29,9 @@ class JdbcAccountRepositoryCreateUserIT {
     void createsUsersWithIncrementingAccountNumbers() {
         SeedData.reset(jdbc);
 
-        assertThat(createUser.create("demo@test.com"))
+        assertThat(createUser.createUser("demo@test.com"))
                 .isEqualTo(new CreatedUser(new UserId(5), "demo@test.com", "10005"));
-        assertThat(createUser.create("second@test.com"))
+        assertThat(createUser.createUser("second@test.com"))
                 .isEqualTo(new CreatedUser(new UserId(6), "second@test.com", "10006"));
     }
 }

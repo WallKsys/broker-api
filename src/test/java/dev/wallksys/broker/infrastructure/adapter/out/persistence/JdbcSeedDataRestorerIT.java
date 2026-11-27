@@ -1,6 +1,6 @@
 package dev.wallksys.broker.infrastructure.adapter.out.persistence;
 
-import dev.wallksys.broker.application.port.in.RestoreSeedDataUseCase;
+import dev.wallksys.broker.application.port.in.InternalToolsUseCase;
 import dev.wallksys.broker.domain.model.CashBalance;
 import dev.wallksys.broker.domain.model.InstrumentId;
 import dev.wallksys.broker.domain.model.MarketQuote;
@@ -27,7 +27,7 @@ class JdbcSeedDataRestorerIT {
     JdbcClient jdbc;
 
     @Autowired
-    RestoreSeedDataUseCase restoreSeedData;
+    InternalToolsUseCase restoreSeedData;
 
     @Test
     @Tag("CU-I.07")
@@ -42,7 +42,7 @@ class JdbcSeedDataRestorerIT {
                 """).param("fp", RequestFingerprint.of("k-restore").hex()).update();
         jdbc.sql("SET LOCAL TIME ZONE 'America/Argentina/Buenos_Aires'").update();
 
-        restoreSeedData.restore();
+        restoreSeedData.restoreSeedData();
 
         assertThat(jdbc.sql("SELECT COUNT(*) FROM users").query(Integer.class).single()).isEqualTo(4);
         assertThat(jdbc.sql("SELECT COUNT(*) FROM instruments").query(Integer.class).single()).isEqualTo(66);

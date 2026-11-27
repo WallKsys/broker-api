@@ -1,6 +1,6 @@
 package dev.wallksys.broker.infrastructure.adapter.in.rest.internal;
 
-import dev.wallksys.broker.application.port.in.UpdateMarketDataUseCase;
+import dev.wallksys.broker.application.port.in.InternalToolsUseCase;
 import dev.wallksys.broker.domain.model.InstrumentId;
 import dev.wallksys.broker.domain.model.Money;
 import dev.wallksys.broker.infrastructure.adapter.in.rest.format.ApiDecimals;
@@ -16,10 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnProperty(name = "broker.internal-tools.enabled", havingValue = "true")
 public class InternalMarketDataController {
 
-    private final UpdateMarketDataUseCase marketData;
+    private final InternalToolsUseCase internalTools;
 
-    public InternalMarketDataController(UpdateMarketDataUseCase marketData) {
-        this.marketData = marketData;
+    public InternalMarketDataController(InternalToolsUseCase internalTools) {
+        this.internalTools = internalTools;
     }
 
     @PutMapping("/api/internal/instruments/{instrumentId}/market-data")
@@ -28,6 +28,6 @@ public class InternalMarketDataController {
             @Valid @RequestBody MarketDataUpdateBody body) {
         Money close = Money.of(ApiDecimals.parse(body.close()));
         Money previousClose = body.previousClose() == null ? null : Money.of(ApiDecimals.parse(body.previousClose()));
-        return MarketDataView.from(marketData.update(new InstrumentId(instrumentId), close, previousClose));
+        return MarketDataView.from(internalTools.updateMarketData(new InstrumentId(instrumentId), close, previousClose));
     }
 }

@@ -1,7 +1,6 @@
 package dev.wallksys.broker.infrastructure.adapter.in.rest.internal;
 
-import dev.wallksys.broker.application.port.in.CreateUserUseCase;
-import dev.wallksys.broker.application.port.in.RestoreSeedDataUseCase;
+import dev.wallksys.broker.application.port.in.InternalToolsUseCase;
 import jakarta.validation.Valid;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
@@ -14,23 +13,21 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnProperty(name = "broker.internal-tools.enabled", havingValue = "true")
 public class InternalDataController {
 
-    private final RestoreSeedDataUseCase restoreSeedData;
-    private final CreateUserUseCase createUser;
+    private final InternalToolsUseCase internalTools;
 
-    public InternalDataController(RestoreSeedDataUseCase restoreSeedData, CreateUserUseCase createUser) {
-        this.restoreSeedData = restoreSeedData;
-        this.createUser = createUser;
+    public InternalDataController(InternalToolsUseCase internalTools) {
+        this.internalTools = internalTools;
     }
 
     @PostMapping("/api/internal/reset")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void reset() {
-        restoreSeedData.restore();
+        internalTools.restoreSeedData();
     }
 
     @PostMapping("/api/internal/users")
     @ResponseStatus(HttpStatus.CREATED)
     public UserView createUser(@Valid @RequestBody CreateUserBody body) {
-        return UserView.from(createUser.create(body.email()));
+        return UserView.from(internalTools.createUser(body.email()));
     }
 }
