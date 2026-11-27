@@ -6,11 +6,13 @@ import dev.wallksys.broker.application.port.in.CashMovementUseCase.CashMovementR
 import dev.wallksys.broker.domain.model.CashMovementRequest;
 import dev.wallksys.broker.domain.model.OrderSide;
 import dev.wallksys.broker.domain.model.UserId;
+import dev.wallksys.broker.infrastructure.adapter.in.rest.format.DecimalString;
 import dev.wallksys.broker.infrastructure.adapter.in.rest.idempotency.IdempotencyKeyHeader;
 import dev.wallksys.broker.infrastructure.adapter.in.rest.idempotency.IdempotentResponses;
 import dev.wallksys.broker.infrastructure.adapter.in.rest.identity.RequesterId;
 import dev.wallksys.broker.infrastructure.adapter.in.rest.tracing.OperationLog;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -46,5 +48,8 @@ public class CashMovementController {
     private ResponseEntity<CashMovementResponse> response(CashMovementResult result) {
         var body = CashMovementResponse.from(result.movement());
         return result.replayed() ? IdempotentResponses.replayed(body) : IdempotentResponses.created(body);
+    }
+
+    public record CashMovementRequestBody(@NotNull @DecimalString String amount) {
     }
 }
