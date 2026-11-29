@@ -18,7 +18,7 @@ código que escribe un agente de IA.
 | Las decisiones técnicas y las alternativas descartadas | [RFC](rfc.md) |
 | Qué reglas sigue el agente, dónde se decidieron y qué las hace cumplir | [Reglas y barreras](reglas-y-barreras.md) |
 
-Orden recomendado para una evaluación: **análisis funcional → PRD → RFC → reglas y barreras**. Los casos de uso
+Orden de lectura recomendado: **análisis funcional → PRD → RFC → reglas y barreras**. Los casos de uso
 sirven como referencia.
 
 ## Cómo se relacionan los documentos

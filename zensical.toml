@@ -12,7 +12,7 @@ edit_uri = "blob/main/docs/"
 docs_dir = "docs"
 site_dir = "site"
 
-# Verbatim copies of the provided challenge: shown on GitHub, where they render exactly as provided.
+# Reference material (problem statement and seed script): shown on GitHub, outside the site.
 exclude_docs = """
 referencia/
 """
@@ -30,7 +30,7 @@ nav = [
   ] },
   { "En GitHub" = [
     { "README e inicio rápido" = "https://github.com/WallKsys/broker-api#readme" },
-    { "Enunciado original" = "https://github.com/WallKsys/broker-api/blob/main/docs/referencia/backend-challenge.md" },
+    { "Enunciado" = "https://github.com/WallKsys/broker-api/blob/main/docs/referencia/enunciado.md" },
     { "Constitución" = "https://github.com/WallKsys/broker-api/blob/main/.specify/memory/constitution.md" },
     { "Specs" = "https://github.com/WallKsys/broker-api/tree/main/specs" },
     { "AGENTS.md" = "https://github.com/WallKsys/broker-api/blob/main/AGENTS.md" },

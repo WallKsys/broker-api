@@ -6,7 +6,7 @@
 
 **Status**: Implemented (2026-11-25)
 
-**Input**: Challenge requirement "Enviar una orden al mercado"; R-04 to R-09, R-12, R-17; DEC-01, DEC-05, DEC-06,
+**Input**: Core requirement "Enviar una orden al mercado"; R-04 to R-09, R-12, R-17; DEC-01, DEC-05, DEC-06,
 DEC-07, DEC-09, DEC-12, DEC-14, DEC-17, DEC-18, DEC-22, DEC-23, DEC-24; RFC TEC-14, TEC-16, TEC-17, TEC-19, TEC-20,
 TEC-31; acceptance scenarios **CU-03.01 to CU-03.46**; Gherkin
 `specs/005-order-placement/features/cu-03-order-placement.feature` (46 scenarios, already written).

@@ -14,7 +14,7 @@ TEC-18, TEC-24; acceptance scenarios **CU-I.01 to CU-I.09**; Gherkin
 
 Two independent deliverables:
 
-1. **Internal tools** for demos (level 3, **not part of the challenge**): delete an order, force the execution of a
+1. **Internal tools** for demos (level 3, **not part of the product scope**): delete an order, force the execution of a
    pending limit order, change a price, restore the seed data and create a test user. They exist only when internal
    tools are enabled, require `X-Role: ADMIN`, and may break invariants on purpose.
 2. **Volume verification**: a separate Maven profile that loads 10,000,000 orders and 100,000 instruments and checks

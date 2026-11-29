@@ -123,7 +123,7 @@ Write **exactly** this file. Do not add, remove or change versions of dependenci
     <artifactId>broker-api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>broker-api</name>
-    <description>Broker API: portfolio, instrument search and orders (backend challenge)</description>
+    <description>Broker API: portfolio, instrument search and orders (reference implementation)</description>
 
     <properties>
         <java.version>25</java.version>

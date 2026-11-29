@@ -1,17 +1,17 @@
-# Análisis funcional — Backend Challenge
+# Análisis funcional — Broker API
 
 > Documento vivo. Registra cómo se entendió el problema **antes** de escribir código:
 > dominio, alcance, reglas explícitas, ambigüedades detectadas y las decisiones tomadas para resolverlas.
 > No contiene decisiones técnicas (lenguaje, arquitectura, librerías): esas van en un documento aparte.
 
-- Enunciado original: [`referencia/backend-challenge.md`](https://github.com/WallKsys/broker-api/blob/main/docs/referencia/backend-challenge.md)
+- Enunciado: [`referencia/enunciado.md`](https://github.com/WallKsys/broker-api/blob/main/docs/referencia/enunciado.md)
 - Script de base provisto: [`referencia/database.sql`](https://github.com/WallKsys/broker-api/blob/main/docs/referencia/database.sql)
 - Fecha de inicio del análisis: 2026-11-21
 - **Estado:** análisis funcional **cerrado** (2026-11-21) e **implementado por completo** (2026-11-25). Decisiones DEC-01 a DEC-31: DEC-21 a DEC-31 surgieron en la etapa técnica y se registraron acá con su justificación. Casos de uso y escenarios en [`casos-de-uso.md`](casos-de-uso.md). DEC-11 quedó marcada como revisable y se mantuvo sin cambios.
 
 ### Resumen ejecutivo
 
-- **Qué se construye:** una API de broker para consultar el portfolio, buscar activos y enviar órdenes (pedido del challenge), más cancelación, depósitos, retiros e historial de órdenes (extensiones de dominio) y herramientas internas, explícitamente separadas, para la demo.
+- **Qué se construye:** una API de broker para consultar el portfolio, buscar activos y enviar órdenes (núcleo), más cancelación, depósitos, retiros e historial de órdenes (extensiones de dominio) y herramientas internas, explícitamente separadas, para la demo.
 - **Principio central:** la tabla `orders` es el libro contable. Efectivo, posiciones y reservas se derivan siempre de ella.
 - **Invariante de dinero:** ninguna orden aceptada puede dejar pesos ni acciones negativos. Las órdenes pendientes **reservan** lo que comprometen (DEC-01), y una misma orden reenviada **nunca se ejecuta dos veces** (idempotencia, DEC-07 y DEC-09).
 - **Rendimiento:** cada posición informa el rendimiento total contra el costo promedio y la variación diaria (DEC-02).
@@ -73,9 +73,9 @@ ver qué tengo, buscar qué comprar y mandar órdenes.
 
 ### Catálogo de funcionalidades (DEC-03)
 
-Las funcionalidades se agrupan en tres niveles para que quede claro qué es pedido del challenge y qué no.
+Las funcionalidades se agrupan en tres niveles para que quede claro qué es núcleo y qué no.
 
-**Nivel 1 — Pedido del challenge**
+**Nivel 1 — Núcleo**
 
 | ID | Funcionalidad |
 |---|---|
@@ -105,7 +105,7 @@ Las funcionalidades se agrupan en tres niveles para que quede claro qué es pedi
 Reglas de las herramientas internas:
 - Deben estar **identificadas explícitamente como internas** en la API y en la documentación y colección de ejemplos, separadas de los niveles 1 y 2. La forma concreta (prefijo de ruta, etiqueta, configuración para desactivarlas) se define en la etapa técnica.
 - **Pueden romper invariantes a propósito.** Por ejemplo, borrar un `CASH_IN` deja efectivo negativo. El portfolio tiene que seguir respondiendo con esos datos sin fallar, y el documento de la demo debe advertirlo.
-- No cuentan como cumplimiento del challenge; son apoyo para la presentación.
+- No forman parte del producto; son apoyo para demos y pruebas.
 
 ---
 
@@ -361,5 +361,5 @@ El detalle de cada funcionalidad, con sus escenarios en formato *dado / cuando /
 ---
 
 ## 10. Notas para la etapa técnica (resueltas)
-- El enunciado exige **Node.js**, pero el proyecto se implementa en **Java** por decisión del autor (desvío consciente, ver PRD §1.1). Resuelta en el RFC (TEC-01).
+- El lenguaje se elige en la etapa técnica (ver PRD §1.1). Resuelta en el RFC (TEC-01): **Java**.
 - Los cambios al modelo de datos (sección 8) se implementan como cambios de esquema justificados. Resuelta: migraciones Flyway V2 a V8, con `V1` idéntica al `database.sql` provisto.

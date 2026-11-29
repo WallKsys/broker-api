@@ -180,7 +180,7 @@ Every operation that changes a user's data follows this flow (TEC-16):
   user id ("my data" style, TEC-18). A resource of another user is answered exactly like a missing one
   (`NOT_FOUND`).
 - Internal endpoints: `/api/internal/...`, require `X-Role: ADMIN`, are enabled only by configuration (demo
-  profile) and are never part of the challenge scope.
+  profile) and are never part of the product scope.
 - Orders, deposits and withdrawals require the `Idempotency-Key` header. Cancellation does not: it is idempotent
   by nature (DEC-15). Internal endpoints do not take it either.
 - Errors use RFC 9457 Problem Details with a stable `code` and an English `detail` message containing the

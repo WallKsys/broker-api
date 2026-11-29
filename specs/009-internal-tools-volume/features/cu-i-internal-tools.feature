@@ -1,7 +1,7 @@
 # Acceptance scenarios CU-I (docs/casos-de-uso.md). Spec 009. Copied byte-identical into
 # src/test/resources/features/ when spec 009 is implemented. Do not edit (Constitution Principle III).
 #
-# INTERNAL TOOLS (level 3): demo-only, NOT part of the challenge. They exist only when internal tools are enabled
+# INTERNAL TOOLS (level 3): demo-only, NOT part of the product scope. They exist only when internal tools are enabled
 # and require the header X-Role: ADMIN. They may break invariants on purpose (DEC-03).
 # Seed: order 1 = CASH_IN 1000000.00; 2 = PAMP BUY FILLED; 3 = PAMP BUY CANCELLED; 5 = LOMA BUY LIMIT NEW 50 @ 710;
 # 7 = BMA BUY LIMIT NEW 60 @ 1500. LOMA last price 734.65 (prev 734.35); PAMP 925.85 (prev 921.80).

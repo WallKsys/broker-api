@@ -12,10 +12,10 @@ acceptance scenarios **CU-05.01 to CU-05.08** and **CU-06.01 to CU-06.09**; Gher
 
 ## Context
 
-Users deposit pesos into their own account and withdraw pesos from their available cash. The challenge models
+Users deposit pesos into their own account and withdraw pesos from their available cash. The problem statement models
 transfers as orders with side `CASH_IN` / `CASH_OUT` (R-11); they are stored in `orders` on the ARS instrument with
 `price` 1 and `size` = amount, exactly like the seed data (DEC-04). These are domain extensions (level 2): not
-endpoints requested by the challenge, but they exercise rules it defines, and they let users without balance operate.
+core endpoints, but they exercise rules the problem statement defines, and they let users without balance operate.
 
 ## User Scenarios & Testing *(mandatory)*
 

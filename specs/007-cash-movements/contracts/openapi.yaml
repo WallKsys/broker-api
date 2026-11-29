@@ -3,10 +3,10 @@ info:
   title: Broker API
   version: 0.7.0
   description: |
-    Broker API: portfolio, instrument search and orders (backend challenge).
+    Broker API: portfolio, instrument search and orders (reference implementation).
 
     Conventions (RFC TEC-18 to TEC-20):
-    - The requesting user is identified by the `X-User-Id` header (no authentication in the challenge scope).
+    - The requesting user is identified by the `X-User-Id` header (no authentication in the v1 scope).
     - Operations with effect require the `Idempotency-Key` header.
     - Amounts, prices and percentages are strings. Responses always have exactly 2 decimals; requests accept at
       most 2 (`MoneyInput`). Share quantities are integers.
@@ -158,7 +158,7 @@ paths:
       operationId: getPortfolioAsAdministrator
       summary: "[INTERNAL · demo only] Portfolio of any user"
       description: |
-        Internal tool (not part of the challenge). Exists only when internal tools are enabled and requires `X-Role: ADMIN`;
+        Internal tool (not part of the product scope). Exists only when internal tools are enabled and requires `X-Role: ADMIN`;
         otherwise it answers 404 exactly like a missing route. Same response as `GET /api/v1/portfolio`.
       tags: [internal]
       parameters:

@@ -35,7 +35,7 @@ fi
 
 # Paths that are not reviewed line by line (TEC-30):
 #  - tool-generated or vendored files: Maven Wrapper, Spec Kit, OpenCode
-#  - V1 migration: verbatim copy of the database.sql provided by the challenge
+#  - V1 migration: verbatim copy of the database.sql provided with the problem statement
 #  - published OpenAPI contract: verbatim copy of the latest specs/NNN-*/contracts/openapi.yaml
 #  - observability/: verbatim copy of specs/010-observability/observability/ (dashboards, provisioning)
 #  - spec artifacts written before implementation: specs/, Gherkin features, docs, Markdown

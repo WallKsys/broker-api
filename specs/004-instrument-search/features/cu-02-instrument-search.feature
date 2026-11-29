@@ -1,5 +1,5 @@
 # Acceptance scenarios CU-02 (docs/casos-de-uso.md). Spec 004. Do not edit (Constitution Principle III).
-# Data: seed of the challenge (65 tradable instruments + ARS). Expected results were computed from that seed.
+# Data: seed data (65 tradable instruments + ARS). Expected results were computed from that seed.
 
 Feature: Instrument search
   Users search the market by ticker and/or name to find instruments to trade.

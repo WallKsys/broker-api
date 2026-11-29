@@ -10,12 +10,16 @@
 
 REST API for an investment broker covering the user's **portfolio**, **instrument search**, **buy and sell orders**
 (`MARKET` and `LIMIT`, by quantity or amount), deposits, withdrawals, cancellation, and history.
-It implements the [backend challenge](docs/referencia/backend-challenge.md).
+
+It is a reference project: a broker backend built to production standards, and a worked example of
+**spec-driven, AI-agent-assisted development** where every rule is enforced by an automated guardrail. The
+starting point is a short [problem statement](docs/referencia/enunciado.md).
 
 ---
 
 ## Contents
 
+- [Highlights](#highlights)
 - [Status](#status)
 - [What it solves](#what-it-solves)
 - [Quick start](#quick-start)
@@ -33,9 +37,34 @@ It implements the [backend challenge](docs/referencia/backend-challenge.md).
 
 ---
 
+## Highlights
+
+**The service**
+
+- **Ledger-based accounting.** The `orders` table is the single source of truth. Pending orders reserve the cash or
+  shares they commit, so a balance can never go negative.
+- **Safe retries and concurrency.** Idempotency keys (`Idempotency-Key`) and per-account pessimistic locks.
+- **Explicit SQL, no ORM.** `JdbcClient`, Flyway migrations, and `BigDecimal` money everywhere.
+- **Consistent API.** OpenAPI contract, RFC 9457 errors, and user isolation by design.
+- **Observability.** OpenTelemetry metrics, traces and logs, with Grafana health and business dashboards.
+- **Measured at volume.** p95/p99 targets verified on 10 million orders.
+
+**The engineering process**
+
+- **Spec-driven development** with GitHub Spec Kit: a constitution, then a spec, plan, contract and tasks for each
+  feature.
+- **BDD.** 120 Cucumber scenarios, traced by ID from use case to test. The build fails if one is missing.
+- **Architecture as code.** ArchUnit enforces the hexagonal layers on every build.
+- **Test-first, with evidence.** Every pull request shows its failing run before the implementation.
+- **Agentic development with guardrails.** One AI agent implements from the specs. Another writes them and
+  reviews adversarially, with 18 automated checks on each pull request and a manual review of critical slices.
+- **Small pull requests.** At most 400 lines, a protected `main`, and auto-merge only when every check passes.
+
+---
+
 ## Status
 
-All ten challenge features (*specs*) have been implemented on `main` since v1.0.0, each delivered through small,
+All ten planned features (*specs*) have been implemented on `main` since v1.0.0, each delivered through small,
 reviewed pull requests. Spec 011 followed in v1.1.0 and consolidated classes without changing behavior
 ([TEC-38](docs/rfc.md)). It reduced the number of production files from 165 to 103 while retaining the same SQL and
 running the same tests as v1.0.0.
@@ -43,7 +72,7 @@ running the same tests as v1.0.0.
 | # | Feature | Status |
 |---|---|---|
 | 001 | Service skeleton and quality guardrails (build, CI, ArchUnit, BDD, traceability) | ✅ Complete |
-| 002 | Database schema and seed data from the challenge, plus documented migrations | ✅ Complete |
+| 002 | Database schema and seed data, plus documented migrations | ✅ Complete |
 | 003 | API conventions (errors, identity, amounts, idempotency) | ✅ Complete |
 | 004 | Instrument search | ✅ Complete |
 | 005 | Order placement | ✅ Complete |
@@ -58,7 +87,7 @@ running the same tests as v1.0.0.
 
 ## What it solves
 
-The challenge asks for three endpoints. The underlying problem is **keeping the books accurate**. A broker must
+The [problem statement](docs/referencia/enunciado.md) asks for three endpoints. The underlying problem is **keeping the books accurate**. A broker must
 prevent negative balances, duplicate purchases after network retries, and exposure of another user's data.
 The design provides five guarantees.
 
@@ -80,7 +109,7 @@ The design provides five guarantees.
 git clone https://github.com/WallKsys/broker-api.git
 cd broker-api
 
-docker compose up --build        # PostgreSQL + API (demo profile) with the challenge data
+docker compose up --build        # PostgreSQL + API (demo profile) with the seed data
 ```
 
 | Service | URL |
@@ -90,7 +119,7 @@ docker compose up --build        # PostgreSQL + API (demo profile) with the chal
 | Swagger UI | http://localhost:8080/swagger-ui/index.html |
 | Grafana | http://localhost:3000 |
 
-These example requests use sample user `1`. The challenge data loads automatically.
+These example requests use sample user `1`. The seed data loads automatically.
 
 ```bash
 # Portfolio
@@ -130,7 +159,7 @@ The service publishes the full OpenAPI 3.1 contract at `/openapi/openapi.yaml` a
 
 ### Internal tools (demo only)
 
-These tools are outside the challenge scope. They require both the `demo` profile and `X-Role: ADMIN`.
+These tools are outside the product scope. They require both the `demo` profile and `X-Role: ADMIN`.
 If either condition is missing, the service returns `404`, just as it does for an unknown route.
 
 | Method | Route | Description |
@@ -140,7 +169,7 @@ If either condition is missing, the service returns `404`, just as it does for a
 | `POST` | `/api/internal/orders/{orderId}/execute` | Forces a pending `LIMIT` order to execute at its limit price |
 | `DELETE` | `/api/internal/orders/{orderId}` | Deletes an order |
 | `PUT` | `/api/internal/instruments/{instrumentId}/market-data` | Changes an instrument's last price |
-| `POST` | `/api/internal/reset` | Restores the original challenge data |
+| `POST` | `/api/internal/reset` | Restores the original seed data |
 | `POST` | `/api/internal/users` | Creates a test user |
 
 ### Order statuses
@@ -160,7 +189,7 @@ If either condition is missing, the service returns `404`, just as it does for a
 
 | Topic | Convention |
 |---|---|
-| Identity | `X-User-Id` header. Authentication is outside the challenge scope. See [limitations](#assumptions-and-limitations) |
+| Identity | `X-User-Id` header. Authentication is outside the v1 scope. See [limitations](#assumptions-and-limitations) |
 | Idempotency | The `Idempotency-Key` header is required for orders, deposits, and withdrawals. Cancellation is inherently idempotent and takes no key. Repeating the same request with the same key returns the original result (`200` with `Idempotent-Replayed: true`). Reusing the key with different content returns `422 IDEMPOTENCY_CONFLICT` |
 | Amounts and prices | Decimal strings with exactly 2 decimal places in responses (`"925.85"`) and up to 2 in requests (`"925.8"`). Share quantities are integers. Floating-point values are excluded |
 | Dates | ISO 8601 in UTC (`2026-11-21T14:36:00Z`). Clients handle local time conversion |
@@ -243,12 +272,12 @@ The [RFC](docs/rfc.md) documents the technical decisions and alternatives consid
 
 ## Data model
 
-The schema and data supplied with the challenge are loaded verbatim in Flyway migration `V1`. Subsequent changes
+The starting schema and seed data are loaded verbatim in Flyway migration `V1`. Subsequent changes
 are recorded in separate migrations with documented rationale.
 
 | Migration | Changes |
 |---|---|
-| `V1` | Byte-for-byte copy of the challenge's `database.sql` |
+| `V1` | Byte-for-byte copy of the starting `database.sql` |
 | `V2` | Integrity constraints, unique ticker, and `TIMESTAMPTZ` dates (UTC) |
 | `V3` | Rejection reason, idempotency key and request fingerprint, and `NUMERIC(18,2)` amounts |
 | `V4` | Normalized, accent-free columns and trigram indexes for search |
@@ -274,7 +303,7 @@ See the [complete schema](specs/002-database/data-model.md) and the rationale fo
 |---|---|---|
 | Unit | JUnit + AssertJ | Domain rules without Spring or a database |
 | Integration | Testcontainers (real PostgreSQL 18) | SQL, locks, idempotency during concurrent retries, and pagination |
-| Acceptance | Cucumber (BDD) | **120 [use case scenarios](docs/casos-de-uso.md)** with values calculated from the challenge data |
+| Acceptance | Cucumber (BDD) | **120 [use case scenarios](docs/casos-de-uso.md)** with values calculated from the seed data |
 | Architecture | ArchUnit | Layers, dependencies, `@Transactional`, and bans on ORM and `double` for money |
 | Traceability | Custom test | The build fails if any scenario lacks a corresponding Gherkin scenario or at least one test |
 | Query plans | `EXPLAIN` during the build | The build fails if a critical query stops using its indexes |
@@ -287,7 +316,7 @@ Each rule is tested at the lowest level that can verify it, with unit tests for 
 takes less than 2 minutes. The rationale and the alternative considered are documented in the [RFC, TEC-37](docs/rfc.md).
 
 The latest `-Pvolume` benchmark used 10,000,011 orders and 100,066 instruments in PostgreSQL 18, with 500 measured
-HTTP requests per metric. [PR #99](https://github.com/WallKsys/broker-api/pull/99)
+HTTP requests per metric (spec 009).
 
 | Metric | Operation | p95 | p95 target | p99 | p99 target |
 |---|---|---|---|---|---|
@@ -344,17 +373,17 @@ Console logs use structured JSON in ECS format.
 
 ## Assumptions and limitations
 
-- **No authentication** (outside the challenge scope). Callers declare their identity with `X-User-Id`, and the
+- **No authentication** (outside the v1 scope). Callers declare their identity with `X-User-Id`, and the
   service accepts it as supplied. The implementation and tests enforce user isolation. In production, identity
   would come from a token and the URLs could stay the same.
-- **Static prices.** Prices come from the challenge's `marketdata` table (latest date 2023-07-14). A `LIMIT`
+- **Static prices.** Prices come from the seed `marketdata` table (latest date 2023-07-14). A `LIMIT`
   order stays `NEW` until it is canceled or executed with the demo tool.
 - **Inconsistent source data.** User 1 has a **−10 BMA** position because they sold more shares than they bought.
   The portfolio preserves the original value and flags it as inconsistent.
 - **No commissions.** Amounts are rounded to 2 decimal places using *half-up* rounding.
 - **Malformed HTTP requests**, such as a control character in a header, are rejected by Tomcat before reaching the
   application. Tomcat returns its own 400 response outside the API's error format.
-- **Language.** The challenge suggests Node.js. This implementation deliberately uses **Java 25 + Spring Boot 4.1**.
+- **Language.** **Java 25 + Spring Boot 4.1** is a deliberate choice for its mature guardrail tooling.
   The functional analysis and API contract are language independent. [PRD §1.1](docs/prd.md), [RFC TEC-01](docs/rfc.md)
 
 ---
@@ -363,7 +392,7 @@ Console logs use structured JSON in ECS format.
 
 The project follows **spec-driven development** using [GitHub Spec Kit](https://github.com/github/spec-kit).
 
-1. **Functional analysis** of the challenge, covering explicit rules, ambiguities, and 31 product decisions with
+1. **Functional analysis** of the problem statement, covering explicit rules, ambiguities, and 31 product decisions with
    their rationale.
 2. **PRD** with goals and success metrics, and **RFC** with 37 technical decisions and the alternatives considered.
 3. **Project constitution** with mandatory rules for architecture, money, concurrency, testing, and PR size.
@@ -384,14 +413,14 @@ To preview it locally, run `pip install -r requirements-docs.txt && zensical ser
 
 | Document | Contents |
 |---|---|
-| [Functional analysis](docs/analisis-funcional.md) | Domain, challenge rules, ambiguities, and product decisions (DEC-xx) |
+| [Functional analysis](docs/analisis-funcional.md) | Domain, business rules, ambiguities, and product decisions (DEC-xx) |
 | [Use cases](docs/casos-de-uso.md) | 120 acceptance scenarios (given / when / then) with real values |
 | [PRD](docs/prd.md) | Goals, scope, requirements, and success metrics |
 | [RFC](docs/rfc.md) | Technical decisions (TEC-xx) and alternatives considered |
 | [Constitution](.specify/memory/constitution.md) | Mandatory engineering rules |
 | [Rules and guardrails](docs/reglas-y-barreras.md) | Index of rules, where they were decided, and how they are enforced |
 | [Specs](specs/) | Spec, plan, contract, scenarios, and tasks for each feature |
-| [Original challenge](docs/referencia/backend-challenge.md) | Challenge brief and supplied `database.sql` |
+| [Problem statement](docs/referencia/enunciado.md) | Starting requirements and the seed `database.sql` |
 
 ---
 
@@ -405,7 +434,7 @@ To preview it locally, run `pip install -r requirements-docs.txt && zensical ser
 ├── http/                                sample request collection
 ├── observability/                       Grafana dashboards and provisioning
 ├── specs/                               one directory per feature
-├── docs/                                analysis, use cases, PRD, RFC, and challenge material
+├── docs/                                analysis, use cases, PRD, RFC, and problem statement
 ├── .specify/                            Spec Kit constitution, templates, and scripts
 ├── .github/                             workflows (CI, PR size, review) and PR template
 ├── compose.yaml · Dockerfile            local runtime

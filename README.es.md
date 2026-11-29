@@ -10,12 +10,16 @@
 
 API REST de un broker de inversiones: **portfolio** del usuario, **búsqueda de activos** y **envío de órdenes** de
 compra y venta (`MARKET` y `LIMIT`, por cantidad o por monto), más depósitos, retiros, cancelación e historial.
-Resuelve el [challenge de backend](docs/referencia/backend-challenge.md).
+
+Es un proyecto de referencia: un backend de broker construido con estándares de producción y, a la vez, un ejemplo
+completo de **desarrollo guiado por specs y asistido por agentes de IA**, donde cada regla la hace cumplir una
+barrera automática. El punto de partida es un [enunciado](docs/referencia/enunciado.md) breve.
 
 ---
 
 ## Contenido
 
+- [Lo destacado](#lo-destacado)
 - [Estado](#estado)
 - [Qué resuelve](#qué-resuelve)
 - [Inicio rápido](#inicio-rápido)
@@ -33,9 +37,36 @@ Resuelve el [challenge de backend](docs/referencia/backend-challenge.md).
 
 ---
 
+## Lo destacado
+
+**El servicio**
+
+- **Contabilidad sobre un libro único.** La tabla `orders` es la única fuente de verdad. Las órdenes pendientes
+  reservan los pesos o las acciones que comprometen, así que ningún saldo puede quedar negativo.
+- **Reintentos y concurrencia seguros.** Claves de idempotencia (`Idempotency-Key`) y bloqueo pesimista por cuenta.
+- **SQL explícito, sin ORM.** `JdbcClient`, migraciones Flyway y dinero siempre en `BigDecimal`.
+- **API consistente.** Contrato OpenAPI, errores RFC 9457 y aislamiento entre usuarios por diseño.
+- **Observabilidad.** Métricas, trazas y logs con OpenTelemetry, y tableros de Grafana de salud y de negocio.
+- **Medido con volumen.** Metas de p95/p99 verificadas sobre 10 millones de órdenes.
+
+**El proceso de ingeniería**
+
+- **Desarrollo guiado por specs** con GitHub Spec Kit: una constitución y, para cada funcionalidad, spec, plan,
+  contrato y tareas.
+- **BDD.** 120 escenarios de Cucumber, trazados por ID desde el caso de uso hasta el test. Si falta uno, el build
+  falla.
+- **Arquitectura como código.** ArchUnit hace cumplir las capas de la arquitectura hexagonal en cada build.
+- **Test-first con evidencia.** Cada pull request muestra la corrida en rojo antes de la implementación.
+- **Desarrollo agéntico con barreras.** Un agente de IA implementa a partir de las specs. Otro las escribe y hace
+  una revisión adversarial: 18 chequeos automáticos en cada pull request y revisión manual de las porciones críticas.
+- **Pull requests chicos.** Como máximo 400 líneas, `main` protegida y merge automático solo cuando pasan todos los
+  chequeos.
+
+---
+
 ## Estado
 
-Las diez funcionalidades (*specs*) del challenge están implementadas en `main` desde v1.0.0, cada una entregada
+Las diez funcionalidades (*specs*) planificadas están implementadas en `main` desde v1.0.0, cada una entregada
 en pull requests chicos y revisados. Después del cierre se agregó la spec 011, una consolidación de clases sin cambio
 de comportamiento ([TEC-38](docs/rfc.md)), publicada en v1.1.0: los archivos de producción bajaron de 165 a 103, con
 el mismo SQL y los mismos tests ejecutados que v1.0.0.
@@ -58,7 +89,7 @@ el mismo SQL y los mismos tests ejecutados que v1.0.0.
 
 ## Qué resuelve
 
-El enunciado pide tres endpoints. El problema de fondo es **que el dinero cuadre siempre**: un broker no puede dejar
+El [enunciado](docs/referencia/enunciado.md) pide tres endpoints. El problema de fondo es **que el dinero cuadre siempre**: un broker no puede dejar
 a un usuario con saldo negativo, ejecutar dos veces una compra por un reintento de red ni mostrarle datos de otro
 usuario. El diseño se apoya en cinco garantías:
 
@@ -80,7 +111,7 @@ usuario. El diseño se apoya en cinco garantías:
 git clone https://github.com/WallKsys/broker-api.git
 cd broker-api
 
-docker compose up --build        # PostgreSQL + API (perfil demo) con los datos del challenge
+docker compose up --build        # PostgreSQL + API (perfil demo) con los datos semilla
 ```
 
 | Servicio | URL |
@@ -90,7 +121,7 @@ docker compose up --build        # PostgreSQL + API (perfil demo) con los datos 
 | Swagger UI | http://localhost:8080/swagger-ui/index.html |
 | Grafana | http://localhost:3000 |
 
-Primeras llamadas (usuario de ejemplo `1`; los datos del challenge se cargan automáticamente):
+Primeras llamadas (usuario de ejemplo `1`; los datos semilla se cargan automáticamente):
 
 ```bash
 # Portfolio
@@ -131,7 +162,7 @@ publicado por el servicio en `/openapi/openapi.yaml` y navegable en Swagger UI.
 
 ### Herramientas internas (solo demo)
 
-Fuera del alcance del challenge. Existen **solo** con el perfil `demo`, requieren `X-Role: ADMIN` y, si no se
+Fuera del alcance del producto. Existen **solo** con el perfil `demo`, requieren `X-Role: ADMIN` y, si no se
 cumplen ambas condiciones, responden `404` igual que una ruta inexistente.
 
 | Método | Ruta | Descripción |
@@ -141,7 +172,7 @@ cumplen ambas condiciones, responden `404` igual que una ruta inexistente.
 | `POST` | `/api/internal/orders/{orderId}/execute` | Fuerza la ejecución de una orden `LIMIT` pendiente a su precio límite |
 | `DELETE` | `/api/internal/orders/{orderId}` | Borra una orden |
 | `PUT` | `/api/internal/instruments/{instrumentId}/market-data` | Cambia el último precio de un instrumento |
-| `POST` | `/api/internal/reset` | Restaura los datos originales del challenge |
+| `POST` | `/api/internal/reset` | Restaura los datos semilla originales |
 | `POST` | `/api/internal/users` | Crea un usuario de prueba |
 
 ### Estados de una orden
@@ -161,7 +192,7 @@ cumplen ambas condiciones, responden `404` igual que una ruta inexistente.
 
 | Tema | Convención |
 |---|---|
-| Identidad | Header `X-User-Id` (no hay autenticación en el alcance del challenge; ver [limitaciones](#supuestos-y-limitaciones)) |
+| Identidad | Header `X-User-Id` (no hay autenticación en el alcance de v1; ver [limitaciones](#supuestos-y-limitaciones)) |
 | Idempotencia | Header `Idempotency-Key` obligatorio en órdenes, depósitos y retiros (la cancelación es idempotente por naturaleza y no lo lleva). El mismo pedido con la misma clave devuelve el resultado original (`200` + `Idempotent-Replayed: true`); la misma clave con otro contenido, `422 IDEMPOTENCY_CONFLICT` |
 | Montos y precios | Texto decimal: las respuestas llevan exactamente 2 decimales (`"925.85"`) y los pedidos aceptan hasta 2 (`"925.8"`); las cantidades de acciones son enteros. Nunca punto flotante |
 | Fechas | ISO 8601 en UTC (`2026-11-21T14:36:00Z`); la conversión a hora local es responsabilidad del consumidor |
@@ -244,12 +275,12 @@ Decisiones técnicas destacadas (detalle y alternativas evaluadas en el [RFC](do
 
 ## Modelo de datos
 
-El esquema y los datos provistos por el challenge se cargan **sin cambios** como migración Flyway `V1`. Los cambios
+El esquema y los datos semilla se cargan **sin cambios** como migración Flyway `V1`. Los cambios
 posteriores son migraciones separadas y justificadas:
 
 | Migración | Cambios |
 |---|---|
-| `V1` | `database.sql` del challenge, byte a byte |
+| `V1` | `database.sql` de partida, byte a byte |
 | `V2` | Restricciones de integridad, ticker único, fechas en `TIMESTAMPTZ` (UTC) |
 | `V3` | Motivo de rechazo, clave de idempotencia y huella del pedido, montos `NUMERIC(18,2)` |
 | `V4` | Columnas normalizadas (sin acentos) e índices trigram para la búsqueda |
@@ -275,7 +306,7 @@ cambio: [análisis funcional §8](docs/analisis-funcional.md).
 |---|---|---|
 | Unitarios | JUnit + AssertJ | Reglas de dominio sin Spring ni base de datos |
 | Integración | Testcontainers (PostgreSQL 18 real) | SQL, bloqueos, idempotencia ante reintentos simultáneos, paginado |
-| Aceptación | Cucumber (BDD) | **120 escenarios** de [casos de uso](docs/casos-de-uso.md), con valores calculados sobre los datos del challenge |
+| Aceptación | Cucumber (BDD) | **120 escenarios** de [casos de uso](docs/casos-de-uso.md), con valores calculados sobre los datos semilla |
 | Arquitectura | ArchUnit | Capas, dependencias, `@Transactional`, sin ORM, sin `double` para dinero |
 | Trazabilidad | Test propio | Cada escenario tiene su escenario Gherkin y al menos un test; si falta uno, el build falla |
 | Planes de ejecución | `EXPLAIN` en el build | Ninguna consulta crítica puede perder sus índices sin romper el build |
@@ -288,7 +319,7 @@ se prueba en el nivel más bajo capaz de verificarla; las reglas de dominio tien
 completa tarda menos de 2 minutos. Justificación y alternativa descartada en el [RFC, TEC-37](docs/rfc.md).
 
 Última medición del perfil `-Pvolume` (10.000.011 órdenes y 100.066 instrumentos en PostgreSQL 18; 500 pedidos
-HTTP medidos por métrica, [PR #99](https://github.com/WallKsys/broker-api/pull/99)):
+HTTP medidos por métrica, spec 009):
 
 | Métrica | Operación | p95 | Meta p95 | p99 | Meta p99 |
 |---|---|---|---|---|---|
@@ -342,10 +373,10 @@ Los logs de consola son JSON estructurado (formato ECS).
 
 ## Supuestos y limitaciones
 
-- **Sin autenticación** (fuera del alcance del challenge): la identidad del solicitante se declara con `X-User-Id` y
+- **Sin autenticación** (fuera del alcance de v1): la identidad del solicitante se declara con `X-User-Id` y
   no se verifica. El aislamiento entre usuarios está implementado y probado; en producción la identidad vendría de un
   token, sin cambiar ninguna URL.
-- **Precios estáticos:** se usan los de la tabla `marketdata` del challenge (último día: 2023-07-14). No se simula el
+- **Precios estáticos:** se usan los de la tabla `marketdata` de los datos semilla (último día: 2023-07-14). No se simula el
   mercado, por lo que una orden `LIMIT` permanece `NEW` hasta que se cancela (o se ejecuta con la herramienta de demo).
 - **Datos provistos con una inconsistencia:** el usuario 1 tiene una posición de **−10 BMA** (vendió más de lo que
   compró). Se respeta el dato original y el portfolio la muestra marcada como inconsistente.
@@ -353,8 +384,8 @@ Los logs de consola son JSON estructurado (formato ECS).
 - **Pedidos mal formados a nivel HTTP** (por ejemplo, un carácter de control en un header): los rechaza el servidor
   (Tomcat) con su propio 400 antes de llegar a la aplicación, así que esa respuesta no tiene el formato de error de
   la API.
-- **Lenguaje:** el enunciado propone Node.js; esta entrega usa **Java 25 + Spring Boot 4.1**. Es una decisión
-  deliberada y documentada ([PRD §1.1](docs/prd.md), [RFC TEC-01](docs/rfc.md)); el análisis funcional y el contrato
+- **Lenguaje:** **Java 25 + Spring Boot 4.1**, elegido por la madurez de sus herramientas de barreras. Es una
+  decisión documentada ([PRD §1.1](docs/prd.md), [RFC TEC-01](docs/rfc.md)); el análisis funcional y el contrato
   de la API son independientes del lenguaje.
 
 ---
@@ -391,7 +422,7 @@ cada merge a `main` y se previsualiza localmente con `pip install -r requirement
 | [Constitución](.specify/memory/constitution.md) | Reglas de ingeniería no negociables |
 | [Reglas y barreras](docs/reglas-y-barreras.md) | Índice de todas las reglas, dónde se decidieron y qué las hace cumplir |
 | [Specs](specs/) | Spec, plan, contrato, escenarios y tareas de cada funcionalidad |
-| [Enunciado original](docs/referencia/backend-challenge.md) | Challenge y `database.sql` provistos |
+| [Enunciado](docs/referencia/enunciado.md) | Requisitos de partida y `database.sql` semilla |
 
 ---
 
@@ -405,7 +436,7 @@ cada merge a `main` y se previsualiza localmente con `pip install -r requirement
 ├── http/                                colección de pedidos de ejemplo
 ├── observability/                       tableros y aprovisionamiento de Grafana
 ├── specs/                               una carpeta por funcionalidad
-├── docs/                                análisis, casos de uso, PRD, RFC y material del challenge
+├── docs/                                análisis, casos de uso, PRD, RFC y enunciado
 ├── .specify/                            Spec Kit: constitución, plantillas y scripts
 ├── .github/                             workflows (CI, tamaño de PR, revisión) y plantilla de PR
 ├── compose.yaml · Dockerfile            ejecución local

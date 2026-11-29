@@ -11,7 +11,7 @@ RFC TEC-12, TEC-16, TEC-17, TEC-20. Original schema and data: `docs/referencia/d
 
 ## Context
 
-The challenge provides a working schema with seed data (`database.sql`). This spec loads it **unchanged** as the
+The problem statement provides a working schema with seed data (`database.sql`). This spec loads it **unchanged** as the
 first Flyway migration and then applies, as separate and justified migrations, every schema change that the
 functional and technical decisions require. It delivers no business logic: it guarantees that the data every
 later spec builds on is correct, constrained and indexed, and verifies it with SQL before any Java logic exists.
@@ -20,7 +20,7 @@ later spec builds on is correct, constrained and indexed, and verifies it with S
 
 ### User Story 1 - The provided data loads unchanged (Priority: P1)
 
-Whoever starts the application gets exactly the database the challenge provides: same tables, same rows.
+Whoever starts the application gets exactly the database the problem statement provides: same tables, same rows.
 
 **Why this priority**: every expected number in `docs/casos-de-uso.md` is computed from this data.
 

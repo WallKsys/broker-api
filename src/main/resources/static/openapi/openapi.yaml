@@ -3,10 +3,10 @@ info:
   title: Broker API
   version: 0.9.0
   description: |
-    Broker API: portfolio, instrument search and orders (backend challenge).
+    Broker API: portfolio, instrument search and orders (reference implementation).
 
     Conventions (RFC TEC-18 to TEC-20):
-    - The requesting user is identified by the `X-User-Id` header (no authentication in the challenge scope).
+    - The requesting user is identified by the `X-User-Id` header (no authentication in the v1 scope).
     - Operations with effect require the `Idempotency-Key` header.
     - Amounts, prices and percentages are strings. Responses always have exactly 2 decimals; requests accept at
       most 2 (`MoneyInput`). Share quantities are integers.
@@ -158,7 +158,7 @@ paths:
       operationId: getPortfolioAsAdministrator
       summary: "[INTERNAL · demo only] Portfolio of any user"
       description: |
-        Internal tool (not part of the challenge). Exists only when internal tools are enabled and requires `X-Role: ADMIN`;
+        Internal tool (not part of the product scope). Exists only when internal tools are enabled and requires `X-Role: ADMIN`;
         otherwise it answers 404 exactly like a missing route. Same response as `GET /api/v1/portfolio`.
       tags: [internal]
       parameters:
@@ -383,7 +383,7 @@ paths:
       operationId: listOrdersAsAdministrator
       summary: "[INTERNAL · demo only] Order history of any user"
       description: |
-        Internal tool (not part of the challenge). Exists only when internal tools are enabled and requires
+        Internal tool (not part of the product scope). Exists only when internal tools are enabled and requires
         `X-Role: ADMIN`; otherwise 404 like a missing route. Same response as `GET /api/v1/orders`.
       tags: [internal]
       parameters:
@@ -430,7 +430,7 @@ paths:
       summary: "[INTERNAL · demo only] Delete an order (I-01)"
       description: |
         Physically deletes the order of any user, including its idempotency key (DEC-16). The portfolio is recalculated from `orders`.
-        Internal tool (not part of the challenge): exists only when internal tools are enabled and requires
+        Internal tool (not part of the product scope): exists only when internal tools are enabled and requires
         `X-Role: ADMIN`; otherwise it answers 404 exactly like a missing route. May break invariants on purpose (DEC-03).
       tags: [internal]
       parameters:
@@ -453,7 +453,7 @@ paths:
       summary: "[INTERNAL · demo only] Force the execution of a NEW limit order (I-02)"
       description: |
         Simulates that the market took a pending LIMIT order: it becomes FILLED at its limit price and its reservation becomes a debit (BUY) or a credit (SELL). Locks the user row first and only changes an order that is still NEW (the same protocol that makes it safe against a concurrent cancellation, CU-04.08). No market data is needed.
-        Internal tool (not part of the challenge): exists only when internal tools are enabled and requires
+        Internal tool (not part of the product scope): exists only when internal tools are enabled and requires
         `X-Role: ADMIN`; otherwise it answers 404 exactly like a missing route. May break invariants on purpose (DEC-03).
       tags: [internal]
       parameters:
@@ -482,7 +482,7 @@ paths:
       summary: "[INTERNAL · demo only] Set the latest market data of an instrument (I-03)"
       description: |
         Updates the latest market data row of the instrument (or creates one dated today in UTC when it has none). `previousClose` is optional: when absent the stored value is kept.
-        Internal tool (not part of the challenge): exists only when internal tools are enabled and requires
+        Internal tool (not part of the product scope): exists only when internal tools are enabled and requires
         `X-Role: ADMIN`; otherwise it answers 404 exactly like a missing route. May break invariants on purpose (DEC-03).
       tags: [internal]
       parameters:
@@ -517,7 +517,7 @@ paths:
       summary: "[INTERNAL · demo only] Restore the seed data (I-04)"
       description: |
         Deletes every user, instrument, market data row and order, and loads again the data of the provided database.sql. Idempotency keys disappear with their orders.
-        Internal tool (not part of the challenge): exists only when internal tools are enabled and requires
+        Internal tool (not part of the product scope): exists only when internal tools are enabled and requires
         `X-Role: ADMIN`; otherwise it answers 404 exactly like a missing route. May break invariants on purpose (DEC-03).
       tags: [internal]
       parameters:
@@ -536,7 +536,7 @@ paths:
       summary: "[INTERNAL · demo only] Create a test user (I-05)"
       description: |
         Creates a user with the next free numeric account number.
-        Internal tool (not part of the challenge): exists only when internal tools are enabled and requires
+        Internal tool (not part of the product scope): exists only when internal tools are enabled and requires
         `X-Role: ADMIN`; otherwise it answers 404 exactly like a missing route. May break invariants on purpose (DEC-03).
       tags: [internal]
       parameters:

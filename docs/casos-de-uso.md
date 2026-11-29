@@ -26,9 +26,9 @@ Salvo que el escenario diga otra cosa, se parte de los **datos semilla** y del *
 
 | ID | Caso de uso | Nivel |
 |---|---|---|
-| CU-01 | Consultar portfolio | 1 · Pedido del challenge |
-| CU-02 | Buscar activos | 1 · Pedido del challenge |
-| CU-03 | Enviar orden de compra o venta | 1 · Pedido del challenge |
+| CU-01 | Consultar portfolio | 1 · Núcleo |
+| CU-02 | Buscar activos | 1 · Núcleo |
+| CU-03 | Enviar orden de compra o venta | 1 · Núcleo |
 | CU-04 | Cancelar orden | 2 · Extensión de dominio |
 | CU-05 | Depositar pesos | 2 · Extensión de dominio |
 | CU-06 | Retirar pesos | 2 · Extensión de dominio |
@@ -230,7 +230,7 @@ Salvo que el escenario diga otra cosa, se parte de los **datos semilla** y del *
 
 ## CU-I · Herramientas internas (solo administrador)
 
-**Nivel 3: no forman parte del pedido del challenge.** Existen para demo y pruebas (DEC-03) y pueden romper invariantes a propósito.
+**Nivel 3: no forman parte del núcleo ni del producto.** Existen para demo y pruebas (DEC-03) y pueden romper invariantes a propósito.
 
 | ID | Dado | Cuando | Entonces |
 |---|---|---|---|

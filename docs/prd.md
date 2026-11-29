@@ -1,11 +1,11 @@
-# PRD — API de Portfolio y Órdenes (Backend Challenge)
+# PRD — API de Portfolio y Órdenes
 
 | | |
 |---|---|
 | **Estado** | **Aprobado** (2026-11-21) |
 | **Fecha** | 2026-11-21 |
 | **Plazo** | 5 días (2026-11-21 → 2026-11-26) |
-| **Documentos relacionados** | [Análisis funcional](analisis-funcional.md) (razonamiento y decisiones DEC-xx) · [Casos de uso](casos-de-uso.md) (criterios de aceptación CU-xx) · [Enunciado original](https://github.com/WallKsys/broker-api/blob/main/docs/referencia/backend-challenge.md) |
+| **Documentos relacionados** | [Análisis funcional](analisis-funcional.md) (razonamiento y decisiones DEC-xx) · [Casos de uso](casos-de-uso.md) (criterios de aceptación CU-xx) · [Enunciado](https://github.com/WallKsys/broker-api/blob/main/docs/referencia/enunciado.md) |
 
 > Este PRD define **qué** se construye y **por qué**, y cómo se mide el éxito. El **cómo** (tecnología, arquitectura,
 > herramientas de prueba) se define en el RFC. Las referencias DEC-xx y CU-xx apuntan al detalle en los documentos relacionados.
@@ -20,15 +20,14 @@ Este proyecto construye la API que sostiene esa operatoria: **ver qué tengo, bu
 El problema de fondo no es exponer tres endpoints. Es hacerlo **sin perder nunca la consistencia del dinero**.
 Un broker no puede dejar a un usuario con saldo negativo, ejecutar dos veces una compra por un reintento de red ni mostrarle a un usuario datos de otro.
 
-La entrega se diseña y se mide con el criterio de **un referente técnico de un broker**: cada decisión queda documentada con su justificación, y cada requisito, verificado por tests.
+El proyecto se diseña y se mide con el criterio de **un servicio que va a producción**: cada decisión queda documentada con su justificación, y cada requisito, verificado por tests.
 
-### 1.1 Desvío consciente del enunciado: Java en lugar de Node.js
+### 1.1 Elección de stack: Java
 
-El enunciado exige Node.js. Esta entrega se implementa en **Java 25 con Spring Boot 4.1**. Es un desvío deliberado, no un descuido, y se declara acá para que quien evalúe lo vea desde el principio.
+El proyecto se implementa en **Java 25 con Spring Boot 4.1**. Es una decisión deliberada:
 
-- **Motivo:** la entrega prioriza un proceso de ingeniería verificable: desarrollo guiado por specs (GitHub Spec Kit), escenarios BDD ejecutables y reglas de arquitectura comprobadas en el build (ArchUnit). El stack elegido tiene herramientas maduras para cada una de esas barreras (Cucumber-JVM, ArchUnit, Testcontainers).
-- **Costo aceptado:** quien evalúe puede considerarlo un incumplimiento del requisito técnico del enunciado.
-- **Mitigación:** el análisis funcional, los casos de uso, este PRD y el contrato de la API son independientes del lenguaje. Una implementación en Node.js podría reutilizarlos sin cambios.
+- **Motivo:** el proyecto prioriza un proceso de ingeniería verificable: desarrollo guiado por specs (GitHub Spec Kit), escenarios BDD ejecutables y reglas de arquitectura comprobadas en el build (ArchUnit). El stack elegido tiene herramientas maduras para cada una de esas barreras (Cucumber-JVM, ArchUnit, Testcontainers).
+- **Independencia del lenguaje:** el análisis funcional, los casos de uso, este PRD y el contrato de la API no dependen del stack. Una implementación en otro lenguaje podría reutilizarlos sin cambios.
 
 **Forma de trabajo:** desarrollo asistido por agentes de IA. Las definiciones, specs, escenarios BDD y reglas de arquitectura se escriben completas antes del código; **un agente de IA implementa** a partir de ellas, y cada entrega se revisa contra las specs.
 
@@ -36,11 +35,11 @@ El enunciado exige Node.js. Esta entrega se implementa en **Java 25 con Spring B
 
 | ID | Objetivo |
 |---|---|
-| OBJ-1 | Cumplir el 100 % de lo pedido en el enunciado (portfolio, búsqueda, envío de órdenes y test funcional del envío), **salvo el lenguaje**: se implementa en Java en lugar de Node.js (ver §1.1). |
+| OBJ-1 | Cubrir el 100 % del núcleo del enunciado: portfolio, búsqueda, envío de órdenes y test funcional del envío. |
 | OBJ-2 | Garantizar la **integridad del dinero**: ninguna operación aceptada deja pesos ni acciones negativos, y ninguna se ejecuta dos veces. |
 | OBJ-3 | Mostrar criterio de producto: cada ambigüedad del enunciado tiene una decisión documentada y justificada. |
 | OBJ-4 | Demostrar que el diseño **escala** a volúmenes reales de un broker, no solo a los datos de ejemplo. |
-| OBJ-5 | Que quien lo evalúe pueda levantarlo, probarlo y entenderlo en minutos. |
+| OBJ-5 | Que cualquier persona pueda levantarlo, probarlo y entenderlo en minutos. |
 
 ### No objetivos
 - Simular el mercado: no hay matching ni evolución de precios (enunciado).
@@ -89,7 +88,7 @@ Lo que importa es cumplirlos **con el volumen indicado**, más que el número ex
 | M-13 | Test funcional del envío de órdenes (requisito del enunciado) | Incluido |
 | M-14 | Decisiones de producto y técnicas documentadas con justificación | **100 %** |
 
-### 3.5 Experiencia de quien evalúa
+### 3.5 Experiencia de quien explora el proyecto
 
 | ID | Métrica | Meta |
 |---|---|---|
@@ -103,13 +102,13 @@ Lo que importa es cumplirlos **con el volumen indicado**, más que el número ex
 | **Usuario inversor** | Ver su cartera, encontrar activos, operar, depositar y retirar | Solo sus propios datos (RF-10) |
 | **Administrador (demo)** | Preparar y repetir demostraciones | Herramientas internas y datos de cualquier usuario |
 | **Consumidor de la API** (BFF o frontend) | Contratos claros, errores distinguibles, reintentos seguros | — |
-| **Evaluador técnico** | Entender qué se hizo y por qué, y verificarlo rápido | — |
+| **Lector técnico** | Entender qué se hizo y por qué, y verificarlo rápido | — |
 
 ## 5. Alcance
 
 | Nivel | Funcionalidades | Prioridad |
 |---|---|---|
-| **1 · Pedido del challenge** | Portfolio, búsqueda de activos, envío de órdenes | **Obligatorio** |
+| **1 · Núcleo** | Portfolio, búsqueda de activos, envío de órdenes | **Obligatorio** |
 | **Transversal** | Reservas, idempotencia, concurrencia segura, aislamiento entre usuarios, motivos de rechazo | **Obligatorio** |
 | **2 · Extensiones de dominio** | Cancelar orden, depositar, retirar, historial y consulta de orden | Deseable |
 | **3 · Herramientas internas** (no forman parte del pedido) | Borrar orden, forzar ejecución de una LIMIT, cambiar precio, restaurar datos, crear usuario | Opcional |
@@ -179,7 +178,7 @@ centavos (CM-03) y cambios para escala (CM-04 a CM-08). Su forma técnica se def
 | RSK-01 | Calcular portfolio y reservas desde `orders` no alcanza M-08 con 10.000 órdenes por usuario. | El RFC evalúa índices y, si hace falta, posiciones precalculadas; M-08 lo valida. **Medido el 2026-11-21: el SQL del portfolio tarda ~15 ms con 10 M de órdenes; el riesgo no se materializa (RFC TEC-17).** |
 | RSK-02 | Reintentos simultáneos ejecutan una orden dos veces. | M-05 lo prueba explícitamente; el RFC define el mecanismo de exclusión. |
 | RSK-03 | Ausencia de autenticación interpretada como agujero de seguridad. | Aislamiento implementado y probado (RF-10), limitación documentada (SUP-01). |
-| RSK-04 | La inconsistencia de los datos semilla (BMA −10) confunde al evaluador. | Se marca en el portfolio y está documentada (DEC-11, revisable). |
+| RSK-04 | La inconsistencia de los datos semilla (BMA −10) confunde a quien explora el proyecto. | Se marca en el portfolio y está documentada (DEC-11, revisable). |
 | RSK-05 | 5 días no alcanzan para todo el alcance. | Prioridades (§5) y orden de recorte (§11). |
 
 ## 11. Hitos
@@ -187,7 +186,7 @@ centavos (CM-03) y cambios para escala (CM-04 a CM-08). Su forma técnica se def
 | Día | Entregable |
 |---|---|
 | 1 | PRD y RFC aprobados |
-| 2 | Núcleo del challenge: portfolio, búsqueda y órdenes con reservas |
+| 2 | Núcleo: portfolio, búsqueda y órdenes con reservas |
 | 3 | Idempotencia, concurrencia y aislamiento, con sus tests |
 | 4 | Extensiones de dominio y herramientas internas |
 | 5 | Pruebas de volumen, observabilidad, colección de ejemplos, README y repaso final |

@@ -3,10 +3,10 @@ info:
   title: Broker API
   version: 0.4.0
   description: |
-    Broker API: portfolio, instrument search and orders (backend challenge).
+    Broker API: portfolio, instrument search and orders (reference implementation).
 
     Conventions (RFC TEC-18 to TEC-20):
-    - The requesting user is identified by the `X-User-Id` header (no authentication in the challenge scope).
+    - The requesting user is identified by the `X-User-Id` header (no authentication in the v1 scope).
     - Operations with effect require the `Idempotency-Key` header.
     - Amounts, prices and percentages are strings with exactly 2 decimals; share quantities are integers.
     - Timestamps are ISO 8601 in UTC (`2026-11-21T14:36:00Z`).
